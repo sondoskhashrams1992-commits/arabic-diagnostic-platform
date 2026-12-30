@@ -1246,7 +1246,11 @@
       examTitle: saved && saved.examTitle ? saved.examTitle : "",
       originalExamNotes: saved && saved.originalExamNotes ? saved.originalExamNotes : "",
       originalExamPapers: saved && Array.isArray(saved.originalExamPapers) ? saved.originalExamPapers : [],
-      isSampleData: saved ? Boolean(saved.isSampleData) : true
+      isSampleData: saved
+        ? (typeof saved.isSampleData === "boolean"
+            ? saved.isSampleData
+            : (saved.students.length > 0 && saved.students.every((s) => ["s1", "s2", "s3", "s4", "s5"].includes(s.id))))
+        : true
     };
 
     if (state.students.length > 0 && !state.students.some(s => s.id === state.selectedStudentId)) {
