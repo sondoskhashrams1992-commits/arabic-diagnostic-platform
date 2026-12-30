@@ -177,20 +177,86 @@
     <span id="toast-msg"></span>
   </div>
 
-  <!-- Teacher PIN Lock Overlay (prevents students on shared devices from opening Teacher Portal) -->
-  <div id="teacher-lock-overlay" class="no-print fixed inset-0 z-50 hidden items-center justify-center bg-[#FAF8F4] p-4">
-    <form id="teacher-unlock-form" class="w-full max-w-sm rounded-2xl border-2 border-[#E5D5B0] bg-white p-6 text-center shadow-2xl space-y-4">
-      <div class="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[#0F4C5C] text-[#F5D77F]">
-        <i data-lucide="lock" class="h-7 w-7"></i>
+  <!-- Unified Dual-Portal Gate Overlay (Teacher Portal protected by PIN vs Student Portal) -->
+  <div id="teacher-lock-overlay" class="no-print fixed inset-0 z-50 hidden items-center justify-center bg-gradient-to-br from-[#FAF8F4] via-[#FBF7EE] to-[#E8F1F2] p-4 overflow-y-auto">
+    <div class="w-full max-w-2xl my-auto">
+
+      <!-- View 1: Choose Portal -->
+      <div id="gate-choice-view" class="rounded-3xl border-2 border-[#E5D5B0] bg-white p-6 sm:p-8 shadow-2xl">
+        <div class="text-center">
+          <div class="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[#0F4C5C] text-[#F5D77F] shadow-sm">
+            <i data-lucide="book-open-check" class="h-7 w-7"></i>
+          </div>
+          <h1 class="mt-3 text-xl font-extrabold text-[#0F4C5C] sm:text-2xl">المُشخِّص التربوي الذكي — اللغة العربية</h1>
+          <p class="mt-1 text-xs text-slate-500">اختاري البوابة المناسبة للدخول إلى التطبيق</p>
+        </div>
+
+        <div class="mt-6 grid gap-4 sm:grid-cols-2">
+          <button type="button" id="gate-enter-teacher-btn" class="group flex flex-col items-center rounded-2xl border-2 border-[#0F4C5C] bg-[#0F4C5C] p-6 text-center text-white shadow-md transition hover:bg-[#0B3A46]">
+            <div class="flex h-12 w-12 items-center justify-center rounded-xl bg-white/15 text-[#F5D77F]">
+              <i data-lucide="lock" class="h-6 w-6"></i>
+            </div>
+            <span class="mt-3 text-lg font-extrabold">بوابة المعلمة</span>
+            <span class="mt-1 text-xs leading-relaxed text-slate-200">رفع الامتحان ونموذج الإجابة، تحليل أوراق الطالبات، التشخيص، وربط Google Sheet</span>
+            <span id="gate-teacher-badge" class="mt-3 rounded-full bg-[#F5D77F]/20 px-3 py-1 text-[11px] font-bold text-[#F5D77F]">محمية بالرقم السري 🔒</span>
+          </button>
+
+          <button type="button" id="gate-enter-student-btn" class="group flex flex-col items-center rounded-2xl border-2 border-[#C59B27] bg-[#FBF5E6] p-6 text-center text-[#0F4C5C] shadow-sm transition hover:bg-[#F5E9C9]">
+            <div class="flex h-12 w-12 items-center justify-center rounded-xl bg-[#C59B27] text-white">
+              <i data-lucide="graduation-cap" class="h-6 w-6"></i>
+            </div>
+            <span class="mt-3 text-lg font-extrabold">بوابة الطالبة</span>
+            <span class="mt-1 text-xs leading-relaxed text-slate-600">رفع ورقة العمل المحلولة (صورة أو PDF) والحصول على التغذية الراجعة والتدريب الفوري</span>
+            <span class="mt-3 rounded-full bg-white px-3 py-1 text-[11px] font-bold text-[#8A6914] border border-[#E5D5B0]">دخول مباشر للطالبة</span>
+          </button>
+        </div>
+
+        <p class="mt-5 text-center text-[11px] text-slate-400">يمكن للمعلمة التنقّل بين البوابتين بأي وقت، بينما لا يمكن للطالبة دخول بوابة المعلمة دون الرقم السري.</p>
       </div>
-      <div>
-        <h1 class="text-lg font-extrabold text-[#0F4C5C]">بوابة المعلمة محمية</h1>
-        <p class="mt-1 text-xs text-slate-500">أدخلي الرمز السري (PIN) لفتح لوحة المعلمة وبيانات الطالبات</p>
-      </div>
-      <input id="unlock-pin-input" type="password" inputmode="numeric" autocomplete="off" placeholder="••••" class="w-full rounded-xl border border-slate-300 px-4 py-3 text-center text-lg font-extrabold tracking-widest focus:border-[#0F4C5C] focus:outline-none" dir="ltr" />
-      <p id="unlock-pin-error" class="hidden text-xs font-bold text-rose-600">الرمز السري غير صحيح، حاولي مرة أخرى.</p>
-      <button type="submit" class="w-full rounded-xl bg-[#0F4C5C] px-4 py-2.5 text-sm font-extrabold text-white hover:bg-[#0B3A46]">فتح بوابة المعلمة</button>
-    </form>
+
+      <!-- View 2: Unlock Teacher Portal with PIN -->
+      <form id="teacher-unlock-form" class="hidden mx-auto w-full max-w-sm rounded-3xl border-2 border-[#E5D5B0] bg-white p-6 text-center shadow-2xl space-y-4">
+        <div class="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[#0F4C5C] text-[#F5D77F]">
+          <i data-lucide="lock" class="h-7 w-7"></i>
+        </div>
+        <div>
+          <h1 class="text-lg font-extrabold text-[#0F4C5C]">دخول بوابة المعلمة</h1>
+          <p class="mt-1 text-xs text-slate-500">أدخلي الرقم السري الخاص بكِ (PIN) لفتح لوحة المعلمة وبيانات الطالبات</p>
+        </div>
+        <input id="unlock-pin-input" type="password" inputmode="numeric" autocomplete="off" placeholder="••••" class="w-full rounded-xl border border-slate-300 px-4 py-3 text-center text-lg font-extrabold tracking-widest focus:border-[#0F4C5C] focus:outline-none" dir="ltr" />
+        <p id="unlock-pin-error" class="hidden text-xs font-bold text-rose-600">الرقم السري غير صحيح، حاولي مرة أخرى.</p>
+        <button type="submit" class="w-full rounded-xl bg-[#0F4C5C] px-4 py-2.5 text-sm font-extrabold text-white hover:bg-[#0B3A46]">فتح بوابة المعلمة</button>
+        <div class="flex items-center justify-between pt-1 text-xs">
+          <button type="button" id="unlock-back-choice-btn" class="font-bold text-slate-500 hover:text-[#0F4C5C]">← اختيار البوابة</button>
+          <button type="button" id="unlock-goto-student-btn" class="font-bold text-[#8A6914] hover:underline">دخول بوابة الطالبة</button>
+        </div>
+      </form>
+
+      <!-- View 3: First-Time Teacher PIN Setup -->
+      <form id="teacher-setup-pin-form" class="hidden mx-auto w-full max-w-sm rounded-3xl border-2 border-[#E5D5B0] bg-white p-6 text-center shadow-2xl space-y-4">
+        <div class="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[#0F4C5C] text-[#F5D77F]">
+          <i data-lucide="shield-check" class="h-7 w-7"></i>
+        </div>
+        <div>
+          <h1 class="text-lg font-extrabold text-[#0F4C5C]">أنشئي الرقم السري لبوابة المعلمة</h1>
+          <p class="mt-1 text-xs leading-relaxed text-slate-500">خطوة واحدة لمرة واحدة: هذا الرقم يمنع الطالبات من فتح بوابة المعلمة أو بيانات الصف.</p>
+        </div>
+        <div class="space-y-2.5 text-right">
+          <div>
+            <label for="setup-pin-1" class="block text-xs font-bold text-slate-700">الرقم السري الجديد (4 أرقام أو أحرف على الأقل)</label>
+            <input id="setup-pin-1" type="password" inputmode="numeric" autocomplete="off" placeholder="مثال: 4829" class="mt-1 w-full rounded-xl border border-slate-300 px-4 py-2.5 text-center text-base font-extrabold tracking-widest focus:border-[#0F4C5C] focus:outline-none" dir="ltr" />
+          </div>
+          <div>
+            <label for="setup-pin-2" class="block text-xs font-bold text-slate-700">تأكيد الرقم السري</label>
+            <input id="setup-pin-2" type="password" inputmode="numeric" autocomplete="off" placeholder="أعيدي إدخاله" class="mt-1 w-full rounded-xl border border-slate-300 px-4 py-2.5 text-center text-base font-extrabold tracking-widest focus:border-[#0F4C5C] focus:outline-none" dir="ltr" />
+          </div>
+        </div>
+        <p id="setup-pin-error" class="hidden text-xs font-bold text-rose-600"></p>
+        <button type="submit" class="w-full rounded-xl bg-[#0F4C5C] px-4 py-2.5 text-sm font-extrabold text-white hover:bg-[#0B3A46]">حفظ الرقم السري ودخول المعلمة</button>
+        <button type="button" id="setup-back-choice-btn" class="text-xs font-bold text-slate-500 hover:text-[#0F4C5C]">← اختيار البوابة</button>
+      </form>
+
+    </div>
   </div>
 
   <!-- Settings / AI Key & Google Sheets Native Modal Dialog -->
@@ -403,47 +469,72 @@
         <a href="#setup-card-roster" class="rounded-full border border-emerald-300 bg-emerald-50 px-3 py-1.5 font-bold text-emerald-800 shadow-sm hover:bg-emerald-100">③ قائمة الطالبات (Excel / Google Sheet)</a>
       </div>
 
-      <!-- Original Exam / Answer Key Upload Card -->
-      <div id="setup-card-exam" class="scroll-mt-32 rounded-2xl border-2 border-[#0F4C5C]/25 bg-white p-5 shadow-sm">
-        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3">
+      <!-- Original Exam & Model Answer Upload Cards (Two Separate Boxes!) -->
+      <div id="setup-card-exam" class="scroll-mt-32 rounded-2xl border-2 border-[#0F4C5C]/25 bg-white p-5 shadow-sm space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
           <div>
-            <h2 class="text-base font-extrabold text-[#0F4C5C]">أولاً: ارفعي الامتحان الأصلي (أو نموذج الإجابة)</h2>
-            <p class="text-xs text-slate-500">ارفعي صورة أو عدة صور أو ملف <strong>PDF</strong> للامتحان الأصلي ليستخدمها الذكاء الاصطناعي في استخراج المهارات ومقارنة أوراق الطالبات</p>
+            <h2 class="text-base font-extrabold text-[#0F4C5C]">أولاً: ارفعي الامتحان الأصلي وإجابته النموذجية</h2>
+            <p class="text-xs text-slate-500">لكلٍّ منهما مربع مستقل (صور أو PDF) ليقارن الذكاء الاصطناعي أوراق الطالبات بإجابتكِ النموذجية بدقة</p>
           </div>
-          <div class="flex flex-wrap gap-2">
-            <label class="cursor-pointer rounded-xl bg-[#0F4C5C] px-4 py-2 text-xs font-bold text-white transition hover:bg-[#0B3A46]">
-              <span>+ رفع صور أو PDF للامتحان الأصلي</span>
-              <input id="original-exam-upload" type="file" accept="image/*,application/pdf,.pdf" multiple class="hidden" />
-            </label>
-            <button type="button" id="extract-exam-btn" class="flex items-center gap-1.5 rounded-xl border border-[#C59B27] bg-[#FBF5E6] px-3.5 py-2 text-xs font-bold text-[#8A6914] transition hover:bg-[#F5E9C9] disabled:opacity-60">
-              <i data-lucide="sparkles" class="h-4 w-4"></i>
-              <span id="extract-exam-btn-label">استخراج الأسئلة والمهارات تلقائياً (AI)</span>
-            </button>
+          <button type="button" id="extract-exam-btn" class="flex items-center gap-1.5 rounded-xl border border-[#C59B27] bg-[#FBF5E6] px-4 py-2 text-xs font-bold text-[#8A6914] transition hover:bg-[#F5E9C9] disabled:opacity-60">
+            <i data-lucide="sparkles" class="h-4 w-4"></i>
+            <span id="extract-exam-btn-label">استخراج الأسئلة والمهارات من الملفين (AI)</span>
+          </button>
+        </div>
+
+        <div class="grid gap-4 md:grid-cols-2">
+          <!-- Box 1: Original Exam Questions -->
+          <div class="rounded-2xl border-2 border-dashed border-[#0F4C5C]/30 bg-[#FAF8F4] p-4 flex flex-col">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 class="text-sm font-extrabold text-[#0F4C5C]">1. ورقة الامتحان الأصلي (الأسئلة)</h3>
+                <span id="orig-exam-count" class="text-[11px] font-bold text-slate-500">لم تُرفع صفحات بعد</span>
+              </div>
+              <label class="cursor-pointer rounded-xl bg-[#0F4C5C] px-3.5 py-2 text-xs font-bold text-white transition hover:bg-[#0B3A46]">
+                <span>+ رفع الامتحان (صور / PDF)</span>
+                <input id="original-exam-upload" type="file" accept="image/*,application/pdf,.pdf" multiple class="hidden" />
+              </label>
+            </div>
+            <div id="original-exam-empty" class="mt-3 flex flex-1 min-h-[120px] flex-col items-center justify-center rounded-xl bg-white/70 p-4 text-center text-slate-400">
+              <i data-lucide="file-question" class="mb-1.5 h-8 w-8 text-[#0F4C5C]/60"></i>
+              <p class="text-xs font-bold text-slate-600">ارفعي نسخة الأسئلة هنا</p>
+              <p class="mt-0.5 text-[11px]">صور أو PDF (حتى 6 صفحات)</p>
+            </div>
+            <div id="original-exam-thumbs" class="mt-3 hidden flex-wrap gap-2.5"></div>
+          </div>
+
+          <!-- Box 2: Model Answer (الإجابة النموذجية) -->
+          <div class="rounded-2xl border-2 border-dashed border-[#C59B27]/50 bg-[#FBF5E6]/50 p-4 flex flex-col">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 class="text-sm font-extrabold text-[#8A6914]">2. نموذج الإجابة (الإجابة النموذجية)</h3>
+                <span id="model-answer-count" class="text-[11px] font-bold text-slate-500">لم تُرفع صفحات بعد</span>
+              </div>
+              <label class="cursor-pointer rounded-xl bg-[#C59B27] px-3.5 py-2 text-xs font-bold text-white transition hover:bg-[#a8821d]">
+                <span>+ رفع الإجابة (صور / PDF)</span>
+                <input id="model-answer-upload" type="file" accept="image/*,application/pdf,.pdf" multiple class="hidden" />
+              </label>
+            </div>
+            <div id="model-answer-empty" class="mt-3 flex flex-1 min-h-[120px] flex-col items-center justify-center rounded-xl bg-white/80 p-4 text-center text-slate-400">
+              <i data-lucide="file-check-2" class="mb-1.5 h-8 w-8 text-[#C59B27]/80"></i>
+              <p class="text-xs font-bold text-slate-600">ارفعي الإجابة النموذجية هنا</p>
+              <p class="mt-0.5 text-[11px]">صور أو PDF (لتصحيح دقيق حسب معياركِ)</p>
+            </div>
+            <div id="model-answer-thumbs" class="mt-3 hidden flex-wrap gap-2.5"></div>
           </div>
         </div>
 
-        <div class="mt-4 grid gap-4 lg:grid-cols-12">
-          <div class="lg:col-span-6 space-y-3">
-            <div>
-              <label for="exam-title-input" class="block text-xs font-bold text-slate-700">عنوان الامتحان / الصف (اختياري)</label>
-              <input id="exam-title-input" type="text" placeholder="مثال: اختبار الشهر الأول — الصف السابع" class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-[#0F4C5C] focus:outline-none" />
-            </div>
-            <div>
-              <label for="original-exam-notes" class="block text-xs font-bold text-slate-700">مفتاح الإجابة أو ملاحظات التصحيح (اختياري)</label>
-              <textarea id="original-exam-notes" rows="3" placeholder="مثال: س1 الفاعل مرفوع بالضمة، س2 استخراج نعت..." class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-xs leading-relaxed focus:border-[#0F4C5C] focus:outline-none"></textarea>
-            </div>
-            <p id="extract-exam-status" role="status" class="text-xs font-bold text-slate-600"></p>
+        <div class="grid gap-3 md:grid-cols-2 pt-1">
+          <div>
+            <label for="exam-title-input" class="block text-xs font-bold text-slate-700">عنوان الامتحان / الصف (اختياري)</label>
+            <input id="exam-title-input" type="text" placeholder="مثال: اختبار الشهر الأول — الصف السابع" class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-[#0F4C5C] focus:outline-none" />
           </div>
-
-          <div class="lg:col-span-6">
-            <div id="original-exam-empty" class="flex h-full min-h-[140px] flex-col items-center justify-center rounded-2xl border-2 border-dashed border-[#E5D5B0] bg-[#FAF8F4] p-4 text-center text-slate-400">
-              <i data-lucide="file-up" class="mb-2 h-8 w-8 text-[#C59B27]/70"></i>
-              <p class="text-xs font-bold text-slate-600">لم يُرفع الامتحان الأصلي بعد</p>
-              <p class="mt-1 text-[11px]">ارفعيه هنا ثم انتقلي للتبويب 2 لرفع أوراق الطالبات</p>
-            </div>
-            <div id="original-exam-thumbs" class="hidden flex-wrap gap-2.5"></div>
+          <div>
+            <label for="original-exam-notes" class="block text-xs font-bold text-slate-700">ملاحظات إضافية أو توزيع علامات جزئية (اختياري)</label>
+            <textarea id="original-exam-notes" rows="2" placeholder="مثال: س1 فرع أ علامتان، فرع ب علامة..." class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-xs leading-relaxed focus:border-[#0F4C5C] focus:outline-none"></textarea>
           </div>
         </div>
+        <p id="extract-exam-status" role="status" class="text-xs font-bold text-slate-600"></p>
       </div>
 
       <div class="grid gap-6 lg:grid-cols-2">
@@ -536,13 +627,20 @@
         </div>
       </div>
 
-      <div id="orig-peek-panel" class="hidden rounded-2xl border border-[#0F4C5C]/25 bg-white p-4 shadow-sm">
+      <div id="orig-peek-panel" class="hidden rounded-2xl border border-[#0F4C5C]/25 bg-white p-4 shadow-sm space-y-3">
         <div class="flex items-center justify-between border-b border-slate-100 pb-2">
           <h3 class="text-xs font-extrabold text-[#0F4C5C]">مرجع الامتحان الأصلي ونموذج الإجابة</h3>
           <button type="button" id="close-orig-peek-btn" class="rounded-lg px-2 py-0.5 text-xs text-slate-500 hover:bg-slate-100">إخفاء ✕</button>
         </div>
-        <div id="orig-peek-images" class="mt-3 flex gap-3 overflow-x-auto pb-2"></div>
-        <p id="orig-peek-notes" class="mt-2 text-xs text-slate-600"></p>
+        <div id="orig-peek-exam-wrap" class="hidden">
+          <p class="text-[11px] font-extrabold text-[#0F4C5C]">1. ورقة الامتحان الأصلي (الأسئلة)</p>
+          <div id="orig-peek-images" class="mt-2 flex gap-3 overflow-x-auto pb-2"></div>
+        </div>
+        <div id="orig-peek-model-wrap" class="hidden border-t border-slate-100 pt-2">
+          <p class="text-[11px] font-extrabold text-[#8A6914]">2. نموذج الإجابة (الإجابة النموذجية)</p>
+          <div id="model-peek-images" class="mt-2 flex gap-3 overflow-x-auto pb-2"></div>
+        </div>
+        <p id="orig-peek-notes" class="text-xs text-slate-600"></p>
       </div>
 
       <div class="grid gap-6 lg:grid-cols-12">
@@ -689,13 +787,13 @@
             <p class="text-xs text-slate-500">يقرأ النظام خطّ الطالبة ويكشف أخطاء الإعراب والاستخراج والضبط وأي فجوات إضافية</p>
           </div>
 
-          <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <div>
+          <div id="ws-student-grid" class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <div id="ws-student-select-wrap">
               <label for="ws-student-select" class="block text-xs font-bold text-slate-700">اختيار الطالبة (من القائمة)</label>
               <select id="ws-student-select" class="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm focus:border-[#0F4C5C] focus:outline-none"></select>
             </div>
             <div>
-              <label for="ws-student-code-input" class="block text-xs font-bold text-slate-700">أو اكتبي اسمكِ / رمزكِ</label>
+              <label id="ws-student-code-label" for="ws-student-code-input" class="block text-xs font-bold text-slate-700">أو اكتبي اسمكِ / رمزكِ</label>
               <input id="ws-student-code-input" type="text" placeholder="مثال: الطالبة 1 أو سارة" class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-[#0F4C5C] focus:outline-none" />
             </div>
           </div>
@@ -909,7 +1007,7 @@
 
   <footer class="no-print border-t border-[#E8DFC8] bg-white/70 py-3 px-4 text-center text-xs text-slate-500 flex flex-wrap items-center justify-center gap-x-3 gap-y-1.5">
     <span>جميع الحقوق محفوظة © 2026 — مِنَصَّة التقويم التشخيصي والتعلّم المكيّف • <span dir="ltr">sondoskhashrams1992-commits</span></span>
-    <span class="rounded-full bg-[#E8F1F2] px-2.5 py-0.5 text-[11px] font-bold text-[#0F4C5C]">الإصدار 6.0 (حماية المعلمة + بوابة طالبة مستقلة)</span>
+    <span class="rounded-full bg-[#E8F1F2] px-2.5 py-0.5 text-[11px] font-bold text-[#0F4C5C]">الإصدار 7.0 (بوابتان + امتحان وإجابة نموذجية)</span>
     <button type="button" id="force-refresh-btn" class="rounded-lg border border-slate-300 bg-white px-2.5 py-0.5 text-[11px] font-bold text-slate-700 hover:bg-slate-100">تحديث التطبيق</button>
   </footer>
 
@@ -1339,6 +1437,7 @@
           examTitle: state.examTitle,
           originalExamNotes: state.originalExamNotes,
           originalExamPapers: state.originalExamPapers,
+          modelAnswerPapers: state.modelAnswerPapers,
           isSampleData: state.isSampleData
         }));
       } catch (e) {
@@ -1378,6 +1477,7 @@
       examTitle: saved && saved.examTitle ? saved.examTitle : "",
       originalExamNotes: saved && saved.originalExamNotes ? saved.originalExamNotes : "",
       originalExamPapers: saved && Array.isArray(saved.originalExamPapers) ? saved.originalExamPapers : [],
+      modelAnswerPapers: saved && Array.isArray(saved.modelAnswerPapers) ? saved.modelAnswerPapers : [],
       isSampleData: saved
         ? (typeof saved.isSampleData === "boolean"
             ? saved.isSampleData
@@ -1457,36 +1557,101 @@
     }
     function updateLockBtnUI() {
       const lockBtn = document.getElementById("lock-teacher-btn");
-      if (!lockBtn) return;
-      const hasPin = Boolean(getTeacherPinHash());
-      lockBtn.classList.toggle("hidden", !hasPin);
-      lockBtn.classList.toggle("flex", hasPin);
+      if (lockBtn) {
+        const show = !state.studentMode;
+        lockBtn.classList.toggle("hidden", !show);
+        lockBtn.classList.toggle("flex", show);
+      }
+      const gateBadge = document.getElementById("gate-teacher-badge");
+      if (gateBadge) {
+        gateBadge.textContent = getTeacherPinHash()
+          ? "محمية بالرقم السري 🔒"
+          : "أنشئي رقمكِ السري أول مرة 🔒";
+      }
     }
-    function showLockOverlay(show) {
+    function showGateView(view) {
       const ov = document.getElementById("teacher-lock-overlay");
-      if (!ov) return;
-      ov.classList.toggle("hidden", !show);
-      ov.classList.toggle("flex", show);
-      if (show) {
+      const choiceView = document.getElementById("gate-choice-view");
+      const unlockForm = document.getElementById("teacher-unlock-form");
+      const setupForm = document.getElementById("teacher-setup-pin-form");
+      if (!ov || !choiceView || !unlockForm || !setupForm) return;
+      if (!view) {
+        ov.classList.add("hidden");
+        ov.classList.remove("flex");
+        return;
+      }
+      updateLockBtnUI();
+      ov.classList.remove("hidden");
+      ov.classList.add("flex");
+      choiceView.classList.toggle("hidden", view !== "choice");
+      unlockForm.classList.toggle("hidden", view !== "unlock");
+      setupForm.classList.toggle("hidden", view !== "setup");
+      if (view === "unlock") {
         document.getElementById("unlock-pin-error").classList.add("hidden");
         const inp = document.getElementById("unlock-pin-input");
         inp.value = "";
         setTimeout(() => inp.focus(), 50);
-        refreshIcons();
+      } else if (view === "setup") {
+        const errEl = document.getElementById("setup-pin-error");
+        errEl.classList.add("hidden");
+        errEl.textContent = "";
+        const p1 = document.getElementById("setup-pin-1");
+        const p2 = document.getElementById("setup-pin-2");
+        p1.value = "";
+        p2.value = "";
+        setTimeout(() => p1.focus(), 50);
       }
+      refreshIcons();
     }
     function lockTeacherPortal() {
-      if (!getTeacherPinHash()) return;
       setSessionPin("");
-      showLockOverlay(true);
+      showGateView("choice");
     }
     function checkTeacherLockOnLoad() {
       updateLockBtnUI();
-      if (getTeacherPinHash() && !getSessionPin()) {
-        showLockOverlay(true);
+      if (!getSessionPin() || !getTeacherPinHash()) {
+        showGateView("choice");
+      } else {
+        showGateView(null);
       }
     }
     document.getElementById("lock-teacher-btn").addEventListener("click", lockTeacherPortal);
+    document.getElementById("gate-enter-teacher-btn").addEventListener("click", () => {
+      showGateView(getTeacherPinHash() ? "unlock" : "setup");
+    });
+    document.getElementById("gate-enter-student-btn").addEventListener("click", () => {
+      showGateView(null);
+      setStudentMode(true);
+    });
+    document.getElementById("unlock-goto-student-btn").addEventListener("click", () => {
+      showGateView(null);
+      setStudentMode(true);
+    });
+    document.getElementById("unlock-back-choice-btn").addEventListener("click", () => showGateView("choice"));
+    document.getElementById("setup-back-choice-btn").addEventListener("click", () => showGateView("choice"));
+    document.getElementById("teacher-setup-pin-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const p1 = document.getElementById("setup-pin-1").value.trim();
+      const p2 = document.getElementById("setup-pin-2").value.trim();
+      const errEl = document.getElementById("setup-pin-error");
+      if (p1.length < 4) {
+        errEl.textContent = "أدخلي رقماً سرياً من 4 خانات على الأقل.";
+        errEl.classList.remove("hidden");
+        return;
+      }
+      if (p1 !== p2) {
+        errEl.textContent = "الرقمان السريان غير متطابقين، تأكدي وأعيدي المحاولة.";
+        errEl.classList.remove("hidden");
+        return;
+      }
+      setTeacherPinHash(await hashPin(p1));
+      setSessionPin(p1);
+      errEl.classList.add("hidden");
+      setStudentMode(false);
+      showGateView(null);
+      updateLockBtnUI();
+      showToast("تم حفظ الرقم السري وفتح بوابة المعلمة ✓");
+    });
     document.getElementById("teacher-unlock-form").addEventListener("submit", async (e) => {
       e.preventDefault();
       const val = document.getElementById("unlock-pin-input").value.trim();
@@ -1496,7 +1661,9 @@
       if (h === getTeacherPinHash()) {
         setSessionPin(val);
         errEl.classList.add("hidden");
-        showLockOverlay(false);
+        setStudentMode(false);
+        showGateView(null);
+        updateLockBtnUI();
         showToast("تم فتح بوابة المعلمة ✓");
       } else {
         errEl.classList.remove("hidden");
@@ -1621,6 +1788,67 @@
       return groupMap;
     }
 
+    function renderRefThumbsBox(arr, emptyEl, thumbsEl, countEl, pagePrefix, borderCls) {
+      if (countEl) {
+        countEl.textContent = arr.length ? `✓ تم رفع ${arr.length} صفحة/ملف` : "لم تُرفع صفحات بعد";
+        countEl.className = arr.length
+          ? "text-[11px] font-extrabold text-emerald-700"
+          : "text-[11px] font-bold text-slate-500";
+      }
+      if (!emptyEl || !thumbsEl) return;
+      if (!arr.length) {
+        emptyEl.classList.remove("hidden");
+        thumbsEl.classList.add("hidden");
+        thumbsEl.classList.remove("flex");
+        thumbsEl.innerHTML = "";
+        return;
+      }
+      emptyEl.classList.add("hidden");
+      thumbsEl.classList.remove("hidden");
+      thumbsEl.classList.add("flex");
+      thumbsEl.innerHTML = "";
+      arr.forEach((p, idx) => {
+        const card = document.createElement("div");
+        card.className = `relative rounded-xl border ${borderCls} bg-white p-1.5 shadow-sm`;
+        if (isPdfDataUrl(p.dataUrl)) {
+          card.innerHTML = `
+            <div class="flex h-24 w-20 flex-col items-center justify-center rounded-lg bg-rose-50/40 text-center border border-rose-200">
+              <i data-lucide="file-text" class="h-7 w-7 text-rose-600"></i>
+              <span class="mt-1 text-[10px] font-extrabold text-rose-700">PDF</span>
+            </div>
+            <p class="mt-1 w-20 truncate text-center text-[10px] font-bold text-slate-600" title="${escapeHtml(p.name)}">${escapeHtml(p.name)}</p>
+          `;
+        } else {
+          card.innerHTML = `
+            <img src="${p.dataUrl}" alt="${escapeHtml(p.name)}" class="h-24 w-20 rounded-lg object-cover" />
+            <p class="mt-1 w-20 truncate text-center text-[10px] font-bold text-slate-600">${escapeHtml(pagePrefix)} ${idx + 1}</p>
+          `;
+        }
+        const del = document.createElement("button");
+        del.type = "button";
+        del.className = "absolute -top-1.5 -left-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-rose-600 text-[10px] font-bold text-white shadow hover:bg-rose-700";
+        del.textContent = "×";
+        del.title = "حذف الصفحة";
+        del.addEventListener("click", () => {
+          arr.splice(idx, 1);
+          saveState();
+          renderOriginalExamUI();
+        });
+        card.appendChild(del);
+        thumbsEl.appendChild(card);
+      });
+    }
+
+    function renderPeekList(arr, containerEl, wrapEl, pagePrefix) {
+      if (wrapEl) wrapEl.classList.toggle("hidden", !arr.length);
+      if (!containerEl) return;
+      containerEl.innerHTML = arr.map((p, i) =>
+        isPdfDataUrl(p.dataUrl)
+          ? `<div class="shrink-0 flex h-40 w-36 flex-col items-center justify-center rounded-xl border border-rose-200 bg-rose-50/40 p-3 text-center"><i data-lucide="file-text" class="h-10 w-10 text-rose-600"></i><span class="mt-1 text-xs font-extrabold text-rose-700">ملف PDF</span><span class="mt-0.5 w-full truncate text-[10px] text-slate-600">${escapeHtml(p.name)}</span></div>`
+          : `<div class="shrink-0 text-center"><img src="${p.dataUrl}" alt="${escapeHtml(p.name)}" class="h-52 w-auto rounded-xl border border-slate-200 object-contain shadow-sm" /><span class="mt-1 block text-[10px] text-slate-500">${escapeHtml(pagePrefix)} ${i + 1}</span></div>`
+      ).join("");
+    }
+
     function renderOriginalExamUI() {
       const banner = document.getElementById("sample-data-banner");
       if (banner) {
@@ -1633,80 +1861,50 @@
       const notesInp = document.getElementById("original-exam-notes");
       if (notesInp && document.activeElement !== notesInp) notesInp.value = state.originalExamNotes || "";
 
-      const emptyEl = document.getElementById("original-exam-empty");
-      const thumbsEl = document.getElementById("original-exam-thumbs");
-      if (emptyEl && thumbsEl) {
-        if (!state.originalExamPapers.length) {
-          emptyEl.classList.remove("hidden");
-          thumbsEl.classList.add("hidden");
-          thumbsEl.classList.remove("flex");
-          thumbsEl.innerHTML = "";
-        } else {
-          emptyEl.classList.add("hidden");
-          thumbsEl.classList.remove("hidden");
-          thumbsEl.classList.add("flex");
-          thumbsEl.innerHTML = "";
-          state.originalExamPapers.forEach((p, idx) => {
-            const card = document.createElement("div");
-            card.className = "relative rounded-xl border border-[#E5D5B0] bg-[#FAF8F4] p-1.5";
-            if (isPdfDataUrl(p.dataUrl)) {
-              card.innerHTML = `
-                <div class="flex h-28 w-24 flex-col items-center justify-center rounded-lg bg-white text-center border border-rose-200">
-                  <i data-lucide="file-text" class="h-8 w-8 text-rose-600"></i>
-                  <span class="mt-1 text-[10px] font-extrabold text-rose-700">PDF</span>
-                </div>
-                <p class="mt-1 w-24 truncate text-center text-[10px] font-bold text-slate-600" title="${escapeHtml(p.name)}">${escapeHtml(p.name)}</p>
-              `;
-            } else {
-              card.innerHTML = `
-                <img src="${p.dataUrl}" alt="${escapeHtml(p.name)}" class="h-28 w-24 rounded-lg object-cover" />
-                <p class="mt-1 w-24 truncate text-center text-[10px] font-bold text-slate-600">صفحة ${idx + 1}</p>
-              `;
-            }
-            const del = document.createElement("button");
-            del.type = "button";
-            del.className = "absolute -top-1.5 -left-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-rose-600 text-[10px] font-bold text-white shadow hover:bg-rose-700";
-            del.textContent = "×";
-            del.title = "حذف الصفحة";
-            del.addEventListener("click", () => {
-              state.originalExamPapers.splice(idx, 1);
-              saveState();
-              renderOriginalExamUI();
-            });
-            card.appendChild(del);
-            thumbsEl.appendChild(card);
-          });
-          refreshIcons();
-        }
-      }
+      renderRefThumbsBox(
+        state.originalExamPapers,
+        document.getElementById("original-exam-empty"),
+        document.getElementById("original-exam-thumbs"),
+        document.getElementById("orig-exam-count"),
+        "سؤال",
+        "border-[#0F4C5C]/25"
+      );
+      renderRefThumbsBox(
+        state.modelAnswerPapers,
+        document.getElementById("model-answer-empty"),
+        document.getElementById("model-answer-thumbs"),
+        document.getElementById("model-answer-count"),
+        "إجابة",
+        "border-[#C59B27]/40"
+      );
+      refreshIcons();
 
       // Mirror status in Tab 2 reference strip
       const refStatus = document.getElementById("orig-ref-status");
       const peekBtn = document.getElementById("toggle-orig-peek-btn");
-      const peekImgs = document.getElementById("orig-peek-images");
       const peekNotes = document.getElementById("orig-peek-notes");
+      const examCount = state.originalExamPapers.length;
+      const modelCount = state.modelAnswerPapers.length;
       if (refStatus && peekBtn) {
-        const hasOrig = state.originalExamPapers.length > 0 || Boolean(state.originalExamNotes);
-        if (hasOrig) {
+        const hasRef = examCount > 0 || modelCount > 0 || Boolean(state.originalExamNotes);
+        if (hasRef) {
           const titlePart = state.examTitle ? ` «${state.examTitle}»` : "";
-          refStatus.textContent = `✓ الامتحان الأصلي${titlePart} مرفق (${state.originalExamPapers.length} صفحة/ملف) — سيُستخدم للمقارنة عند التحليل بالذكاء الاصطناعي.`;
+          const parts = [];
+          if (examCount) parts.push(`الامتحان: ${examCount} صفحة`);
+          if (modelCount) parts.push(`نموذج الإجابة: ${modelCount} صفحة`);
+          refStatus.textContent = `✓ مرجع الامتحان${titlePart} جاهز (${parts.join(" + ") || "ملاحظات نصية"}) — سيُستخدم للمقارنة والتصحيح الدقيق.`;
           peekBtn.classList.remove("hidden");
         } else {
-          refStatus.textContent = "الامتحان الأصلي غير مرفق بعد — يمكنكِ رفعه من التبويب 1 للمقارنة الدقيقة.";
+          refStatus.textContent = "لم يُرفع الامتحان الأصلي ولا نموذج الإجابة بعد — ارفعيهما من التبويب 1 لتصحيح أدق.";
           peekBtn.classList.add("hidden");
           const peekPanel = document.getElementById("orig-peek-panel");
           if (peekPanel) peekPanel.classList.add("hidden");
         }
       }
-      if (peekImgs) {
-        peekImgs.innerHTML = state.originalExamPapers.map((p, i) =>
-          isPdfDataUrl(p.dataUrl)
-            ? `<div class="shrink-0 flex h-40 w-36 flex-col items-center justify-center rounded-xl border border-rose-200 bg-rose-50/40 p-3 text-center"><i data-lucide="file-text" class="h-10 w-10 text-rose-600"></i><span class="mt-1 text-xs font-extrabold text-rose-700">ملف PDF</span><span class="mt-0.5 w-full truncate text-[10px] text-slate-600">${escapeHtml(p.name)}</span></div>`
-            : `<div class="shrink-0 text-center"><img src="${p.dataUrl}" alt="${escapeHtml(p.name)}" class="h-56 w-auto rounded-xl border border-slate-200 object-contain shadow-sm" /><span class="mt-1 block text-[10px] text-slate-500">صفحة ${i + 1}</span></div>`
-        ).join("");
-      }
+      renderPeekList(state.originalExamPapers, document.getElementById("orig-peek-images"), document.getElementById("orig-peek-exam-wrap"), "ورقة امتحان");
+      renderPeekList(state.modelAnswerPapers, document.getElementById("model-peek-images"), document.getElementById("orig-peek-model-wrap"), "نموذج إجابة");
       if (peekNotes) {
-        peekNotes.textContent = state.originalExamNotes ? `مفتاح الإجابة / ملاحظات: ${state.originalExamNotes}` : "";
+        peekNotes.textContent = state.originalExamNotes ? `ملاحظات إضافية / توزيع علامات: ${state.originalExamNotes}` : "";
       }
     }
 
@@ -2280,7 +2478,7 @@
         title: "بدء امتحان وصف جديد؟",
         message: "سيتم مسح قائمة الطالبات الحالية وصور أوراق الطالبات المرفوعة لتبدئي ببياناتكِ الخاصة.",
         extraHtml: `<div class="space-y-2">
-          <label class="flex items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-700 cursor-pointer"><input type="checkbox" id="also-clear-orig" checked class="accent-[#0F4C5C]" /><span>مسح الامتحان الأصلي والملاحظات للبدء بامتحان جديد</span></label>
+          <label class="flex items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-700 cursor-pointer"><input type="checkbox" id="also-clear-orig" checked class="accent-[#0F4C5C]" /><span>مسح الامتحان الأصلي ونموذج الإجابة والملاحظات للبدء بامتحان جديد</span></label>
           <label class="flex items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-700 cursor-pointer"><input type="checkbox" id="also-clear-logs" class="accent-[#0F4C5C]" /><span>مسح سجل أوراق العمل المحلولة المحلي أيضاً</span></label>
         </div>`,
         buttons: [
@@ -2300,6 +2498,7 @@
         state.examTitle = "";
         state.originalExamNotes = "";
         state.originalExamPapers = [];
+        state.modelAnswerPapers = [];
         document.getElementById("exam-title-input").value = "";
         document.getElementById("original-exam-notes").value = "";
       }
@@ -2729,6 +2928,25 @@
       showToast(`تم رفع ${addedCount} صفحة / ملف من الامتحان الأصلي ✓`);
       e.target.value = "";
     });
+    document.getElementById("model-answer-upload").addEventListener("change", async (e) => {
+      const files = Array.from(e.target.files || []);
+      if (!files.length) return;
+      const hasPdf = files.some((f) => f.type === "application/pdf" || /\.pdf$/i.test(f.name || ""));
+      if (hasPdf) showToast("جارٍ تحويل صفحات ملف PDF لنموذج الإجابة...");
+      let addedCount = 0;
+      for (const file of files) {
+        const pages = await fileToExamPages(file, { maxPages: 6, maxDim: 1200, quality: 0.74 });
+        pages.forEach((p) => {
+          state.modelAnswerPapers.push({ name: p.name, dataUrl: p.dataUrl });
+          addedCount++;
+        });
+      }
+      state.isSampleData = false;
+      saveState();
+      renderOriginalExamUI();
+      showToast(`تم رفع ${addedCount} صفحة / ملف من نموذج الإجابة ✓`);
+      e.target.value = "";
+    });
 
     document.getElementById("goto-orig-upload-btn").addEventListener("click", () => {
       activateTab("setup");
@@ -2743,8 +2961,8 @@
 
     document.getElementById("extract-exam-btn").addEventListener("click", async () => {
       const statusEl = document.getElementById("extract-exam-status");
-      if (!state.originalExamPapers.length) {
-        showToast("ارفعي صورة أو ملف PDF للامتحان الأصلي أولاً");
+      if (!state.originalExamPapers.length && !state.modelAnswerPapers.length) {
+        showToast("ارفعي ورقة الامتحان الأصلي أو نموذج الإجابة (صورة أو PDF) أولاً");
         return;
       }
       const apiKey = getGeminiKey();
@@ -2757,18 +2975,30 @@
       const btn = document.getElementById("extract-exam-btn");
       const btnLabel = document.getElementById("extract-exam-btn-label");
       btn.disabled = true;
-      btnLabel.innerHTML = `<span class="spinner"></span> جارٍ قراءة الامتحان...`;
-      statusEl.textContent = "جارٍ تحليل صفحات الامتحان الأصلي واستخراج الأسئلة والمهارات...";
+      btnLabel.innerHTML = `<span class="spinner"></span> جارٍ قراءة الملفين...`;
+      statusEl.textContent = "جارٍ تحليل ورقة الامتحان الأصلي ونموذج الإجابة واستخراج الأسئلة والمهارات...";
 
       try {
-        const imgs = state.originalExamPapers.slice(0, 6).map((p) => ({
+        const examImgs = state.originalExamPapers.slice(0, 6).map((p) => ({
+          mimeType: p.dataUrl.split(";")[0].split(":")[1] || "image/jpeg",
+          data: p.dataUrl.split(",")[1]
+        }));
+        const modelImgs = state.modelAnswerPapers.slice(0, 6).map((p) => ({
           mimeType: p.dataUrl.split(";")[0].split(":")[1] || "image/jpeg",
           data: p.dataUrl.split(",")[1]
         }));
         let parsed = null;
         if (apiKey) {
-          const prompt = `أنتِ معلمة لغة عربية خبيرة. اقرئي صور الامتحان الأصلي أو نموذج الإجابة المرفقة واستخرجي عنوان الاختبار (إن وجد)، وجميع الأسئلة والمهارات اللغوية التي يقيسها كل سؤال وعلامته العظمى، ومختصراً لنموذج الإجابة. أعيدي النتيجة بصيغة JSON فقط بدون أي نص إضافي بهذا الشكل: {"examTitle": "...", "answerNotes": "ملخص مختصر لمفتاح الإجابة إن ظهر", "skills": [{"label": "س1", "skill": "اسم المهارة", "domain": "نحو أو إملاء أو ضبط وشكل أو صرف أو قراءة أو شامل", "max": 5}]}`;
-          const parts = [{ text: prompt }, ...imgs.map((im) => ({ inlineData: { mimeType: im.mimeType, data: im.data } }))];
+          const prompt = `أنتِ معلمة لغة عربية خبيرة. اقرئي صفحات ورقة الامتحان الأصلي${modelImgs.length ? " وصفحات نموذج الإجابة المرفقة" : ""} واستخرجي عنوان الاختبار (إن وجد)، وجميع الأسئلة والمهارات اللغوية التي يقيسها كل سؤال وعلامته العظمى، ومختصراً واضحاً للإجابة النموذجية وتوزيع العلامات الجزئية. أعيدي النتيجة بصيغة JSON فقط بدون أي نص إضافي بهذا الشكل: {"examTitle": "...", "answerNotes": "ملخص مختصر لمفتاح الإجابة وتوزيع العلامات", "skills": [{"label": "س1", "skill": "اسم المهارة", "domain": "نحو أو إملاء أو ضبط وشكل أو صرف أو قراءة أو شامل", "max": 5}]}`;
+          const parts = [{ text: prompt }];
+          if (examImgs.length) {
+            parts.push({ text: "=== أولاً: ورقة الامتحان الأصلي (الأسئلة) ===" });
+            examImgs.forEach((im) => parts.push({ inlineData: { mimeType: im.mimeType, data: im.data } }));
+          }
+          if (modelImgs.length) {
+            parts.push({ text: "=== ثانياً: نموذج الإجابة (الإجابة النموذجية) ===" });
+            modelImgs.forEach((im) => parts.push({ inlineData: { mimeType: im.mimeType, data: im.data } }));
+          }
           const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent`, {
             method: "POST",
             headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
@@ -2785,7 +3015,7 @@
           const res = await fetch(sheetsUrl, {
             method: "POST",
             headers: { "Content-Type": "text/plain;charset=utf-8" },
-            body: JSON.stringify({ action: "extractExam", teacherPin: getSessionPin(), images: imgs })
+            body: JSON.stringify({ action: "extractExam", teacherPin: getSessionPin(), images: examImgs, modelAnswerImages: modelImgs })
           });
           if (!res.ok) throw new Error(`HTTP ${res.status}`);
           const data = await res.json();
@@ -2823,7 +3053,7 @@
         showToast("تعذّر قراءة الامتحان الأصلي حالياً");
       } finally {
         btn.disabled = false;
-        btnLabel.textContent = "استخراج الأسئلة والمهارات تلقائياً (AI)";
+        btnLabel.textContent = "استخراج الأسئلة والمهارات من الملفين (AI)";
       }
     });
 
@@ -3005,18 +3235,30 @@
           mimeType: p.dataUrl.split(";")[0].split(":")[1] || "image/jpeg",
           data: p.dataUrl.split(",")[1]
         }));
+        const modelAnswerImages = state.modelAnswerPapers.slice(0, 3).map((p) => ({
+          mimeType: p.dataUrl.split(";")[0].split(":")[1] || "image/jpeg",
+          data: p.dataUrl.split(",")[1]
+        }));
         const qLabels = state.skills.map((q) => `${q.label} (${q.skill}, العظمى ${q.max})`).join(", ");
         const examNotes = state.originalExamNotes || "";
 
         let parsed = null;
         if (apiKey) {
-          const prompt = `أنتِ معلمة لغة عربية خبيرة. افحصي ورقة امتحان الطالبة كاملة مع جميع الأسئلة الفرعية (أ، ب، ج، 1، 2...)` +
-            (originalImages.length ? ` (تم إرفاق ${originalImages.length} صفحة من الامتحان الأصلي/نموذج الإجابة أولاً للمقارنة، ثم ${studentImages.length} صفحة من حل الطالبة بعدها)` : ``) +
+          const prompt = `أنتِ معلمة لغة عربية خبيرة. افحصي ورقة امتحان الطالبة كاملة مع جميع الأسئلة الفرعية (أ، ب، ج، 1، 2...) وقارني حلها بدقة مع الأسئلة` +
+            (modelAnswerImages.length ? ` ونموذج الإجابة المرفق` : ``) +
             `. الأسئلة والمهارات هي: ${qLabels}.` +
-            (examNotes ? ` ملاحظات/مفتاح الإجابة: ${examNotes}.` : ``) +
-            ` اقرئي اسم الطالبة، وقدّري درجة كل سؤال رئيسي بناءً على الحل الكامل والفرعيات (أو من البوكس إن وُجد مع مطابقته بالفرعيات)، ورصدي كل خطأ دقيق في الأسئلة الفرعية. أعيدي النتيجة بصيغة JSON فقط بدون أي نص إضافي بهذا الشكل: {"studentName": "...", "scores": [number, ...], "subErrors": [{"question": "س1", "part": "فرع أ أو ب", "skill": "اسم المهارة", "issue": "وصف دقيق للخطأ", "deducted": 1}], "overallNote": "ملخص تشخيصي مختصر لنقاط القوة والضعف في ورقة الطالبة"}`;
+            (examNotes ? ` ملاحظات وتوزيع علامات إضافية من المعلمة: ${examNotes}.` : ``) +
+            ` اقرئي اسم الطالبة، وقدّري درجة كل سؤال رئيسي بناءً على الحل الكامل والفرعيات ومطابقتها مع نموذج الإجابة، ورصدي كل خطأ دقيق في الأسئلة الفرعية. أعيدي النتيجة بصيغة JSON فقط بدون أي نص إضافي بهذا الشكل: {"studentName": "...", "scores": [number, ...], "subErrors": [{"question": "س1", "part": "فرع أ أو ب", "skill": "اسم المهارة", "issue": "وصف دقيق للخطأ", "deducted": 1}], "overallNote": "ملخص تشخيصي مختصر لنقاط القوة والضعف في ورقة الطالبة"}`;
           const parts = [{ text: prompt }];
-          originalImages.forEach((im) => parts.push({ inlineData: { mimeType: im.mimeType, data: im.data } }));
+          if (originalImages.length) {
+            parts.push({ text: "=== ورقة الامتحان الأصلي (الأسئلة) ===" });
+            originalImages.forEach((im) => parts.push({ inlineData: { mimeType: im.mimeType, data: im.data } }));
+          }
+          if (modelAnswerImages.length) {
+            parts.push({ text: "=== نموذج الإجابة (الإجابة النموذجية) ===" });
+            modelAnswerImages.forEach((im) => parts.push({ inlineData: { mimeType: im.mimeType, data: im.data } }));
+          }
+          parts.push({ text: "=== ورقة حل الطالبة ===" });
           studentImages.forEach((im) => parts.push({ inlineData: { mimeType: im.mimeType, data: im.data } }));
 
           const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent`, {
@@ -3043,6 +3285,7 @@
               teacherPin: getSessionPin(),
               studentImages,
               originalImages,
+              modelAnswerImages,
               qLabels,
               examNotes
             })
@@ -3263,11 +3506,11 @@
 // 1) افتحي جدول Google Sheet الخاص بكِ ← Extensions (الإضافات) ← Apps Script
 // 2) امسحي أي كود موجود والصقي هذا الكود في Code.gs ثم احفظي (Ctrl+S)
 // 3) أضيفي مفتاح Gemini API مكان الجملة بالأسفل (أو في Project Settings ← Script Properties باسم GEMINI_API_KEY)
-// 4) [موصى به لحماية بوابة المعلمة] أضيفي رمزاً سرياً في TEACHER_PIN (أو في Script Properties باسم TEACHER_PIN) حتى لا تستطيع أي طالبة قراءة السجل أو قائمة الصف!
+// 4) [موصى به جداً] أضيفي رمزاً سرياً في TEACHER_PIN (أو في Script Properties باسم TEACHER_PIN) لحماية بيانات الطالبات
 // 5) اضغطي Deploy ← New deployment ← Web app ← Who has access: Anyone ثم انسخي رابط /exec إلى المنصة
 
 const GEMINI_API_KEY = "ضع_مفتاح_GEMINI_API_هنا";
-const TEACHER_PIN = ""; // اختياري وموصى به: مثال "4829"
+const TEACHER_PIN = ""; // مثال: "4829"
 const LIVE_LOG_SHEET = "سجل_المتابعة_الحي";
 const SUMMARY_SHEET = "ملخص_التشخيص";
 const ROSTER_SHEET = "كشف_الطالبات";
@@ -3306,7 +3549,7 @@ function getServerPin_() {
 
 function checkTeacherPin_(provided) {
   const expected = getServerPin_();
-  if (!expected) return true; // لم يُفعَّل قفل الخادم بعد
+  if (!expected) return true;
   return String(provided || "").trim() === expected;
 }
 
@@ -3314,7 +3557,7 @@ function unauthorizedOutput_() {
   return jsonOutput_({
     ok: false,
     error: "unauthorized",
-    message: "هذه العملية مخصّصة للمعلمة فقط. أدخلي رمز المعلمة الصحيح في الإعدادات."
+    message: "هذه العملية مخصّصة للمعلمة فقط. أدخلي رمز المعلمة الصحيح."
   });
 }
 
@@ -3364,14 +3607,21 @@ function findRowByLogId_(sheet, logId) {
   return -1;
 }
 
+function appendImages_(parts, label, arr, maxCount) {
+  const valid = (Array.isArray(arr) ? arr : []).filter(function(im) { return im && im.data; }).slice(0, maxCount);
+  if (!valid.length) return 0;
+  if (label) parts.push({ text: label });
+  valid.forEach(function(im) {
+    parts.push({ inlineData: { mimeType: im.mimeType || "image/jpeg", data: im.data } });
+  });
+  return valid.length;
+}
+
 function doGet(e) {
   try {
     const action = (e && e.parameter && e.parameter.action) ? String(e.parameter.action) : "logs";
     const providedPin = (e && e.parameter && e.parameter.pin) ? String(e.parameter.pin) : "";
-    // جميع عمليات القراءة مخصّصة للمعلمة فقط
-    if (!checkTeacherPin_(providedPin)) {
-      return unauthorizedOutput_();
-    }
+    if (!checkTeacherPin_(providedPin)) return unauthorizedOutput_();
 
     const ss = SpreadsheetApp.getActiveSpreadsheet();
 
@@ -3388,8 +3638,7 @@ function doGet(e) {
     if (action === "roster") {
       const sheet = ss.getSheetByName(ROSTER_SHEET) || ss.getSheets()[0];
       if (!sheet) return jsonOutput_({ ok: true, rows: [], sheetName: "" });
-      const values = sheet.getDataRange().getValues();
-      return jsonOutput_({ ok: true, sheetName: sheet.getName(), rows: values });
+      return jsonOutput_({ ok: true, sheetName: sheet.getName(), rows: sheet.getDataRange().getValues() });
     }
 
     const sheet = getOrCreateSheet_(LIVE_LOG_SHEET, LOG_HEADERS);
@@ -3431,24 +3680,23 @@ function doPost(e) {
     const payload = JSON.parse(e.postData.contents);
     const teacherPin = payload.teacherPin || "";
 
-    // الإجراءات المخصّصة للمعلمة فقط
     const teacherOnlyActions = ["extractExam", "syncSummary", "updateTeacherReview", "ocrScoreBox", "analyzeFullPaper"];
     if (teacherOnlyActions.indexOf(payload.action) !== -1 && !checkTeacherPin_(teacherPin)) {
       return unauthorizedOutput_();
     }
 
     if (payload.action === "extractExam") {
-      const images = Array.isArray(payload.images) ? payload.images : [];
-      if (!images.length) throw new Error("لم تُرفق صور الامتحان الأصلي.");
-      const prompt = "أنتِ معلمة لغة عربية خبيرة. اقرئي صور الامتحان الأصلي أو نموذج الإجابة المرفقة واستخرجي عنوان الاختبار (إن وجد)، وجميع الأسئلة والمهارات اللغوية التي يقيسها كل سؤال وعلامته العظمى، ومختصراً لنموذج الإجابة. " +
+      const examImgs = Array.isArray(payload.images) ? payload.images : [];
+      const modelImgs = Array.isArray(payload.modelAnswerImages) ? payload.modelAnswerImages : [];
+      if (!examImgs.length && !modelImgs.length) throw new Error("لم تُرفق صور الامتحان أو نموذج الإجابة.");
+      const prompt = "أنتِ معلمة لغة عربية خبيرة. اقرئي صفحات ورقة الامتحان الأصلي" +
+        (modelImgs.length ? " وصفحات نموذج الإجابة المرفقة" : "") +
+        " واستخرجي عنوان الاختبار (إن وجد)، وجميع الأسئلة والمهارات اللغوية التي يقيسها كل سؤال وعلامته العظمى، ومختصراً واضحاً للإجابة النموذجية وتوزيع العلامات الجزئية. " +
         "أعيدي النتيجة بصيغة JSON فقط بدون أي نص إضافي بهذا الشكل: " +
-        "{\\"examTitle\\": \\"...\\", \\"answerNotes\\": \\"ملخص مختصر لمفتاح الإجابة إن ظهر\\", \\"skills\\": [{\\"label\\": \\"س1\\", \\"skill\\": \\"اسم المهارة\\", \\"domain\\": \\"نحو أو إملاء أو ضبط وشكل أو صرف أو قراءة أو شامل\\", \\"max\\": 5}]}";
+        "{\\"examTitle\\": \\"...\\", \\"answerNotes\\": \\"ملخص مختصر لمفتاح الإجابة وتوزيع العلامات\\", \\"skills\\": [{\\"label\\": \\"س1\\", \\"skill\\": \\"اسم المهارة\\", \\"domain\\": \\"نحو أو إملاء أو ضبط وشكل أو صرف أو قراءة أو شامل\\", \\"max\\": 5}]}";
       const parts = [{ text: prompt }];
-      images.slice(0, 6).forEach(function(img) {
-        if (img && img.data) {
-          parts.push({ inlineData: { mimeType: img.mimeType || "image/jpeg", data: img.data } });
-        }
-      });
+      appendImages_(parts, "=== أولاً: ورقة الامتحان الأصلي (الأسئلة) ===", examImgs, 6);
+      appendImages_(parts, "=== ثانياً: نموذج الإجابة (الإجابة النموذجية) ===", modelImgs, 6);
       const result = callGeminiParts_(parts);
       return jsonOutput_({ ok: true, result: result });
     }
@@ -3490,23 +3738,21 @@ function doPost(e) {
         ? payload.studentImages.slice(0, 4)
         : (payload.imageBase64 ? [{ mimeType: payload.mimeType || "image/jpeg", data: payload.imageBase64 }] : []);
       if (!studentImages.length) throw new Error("لم تُرفق صور ورقة الطالبة.");
-      const extraCtx = payload.examNotes ? (" ملاحظات/مفتاح الإجابة: " + payload.examNotes + ".") : "";
       const origImgs = Array.isArray(payload.originalImages) && payload.originalImages.length
         ? payload.originalImages.slice(0, 3)
         : (payload.originalBase64 ? [{ mimeType: payload.originalMime || "image/jpeg", data: payload.originalBase64 }] : []);
-      const prompt = "أنتِ معلمة لغة عربية خبيرة. افحصي ورقة امتحان الطالبة كاملة مع جميع الأسئلة الفرعية (أ، ب، ج، 1، 2...)" +
-        (origImgs.length ? " (تم إرفاق " + origImgs.length + " صفحة من الامتحان الأصلي/نموذج الإجابة أولاً للمقارنة، ثم " + studentImages.length + " صفحة من حل الطالبة بعدها)" : "") +
+      const modelImgs = Array.isArray(payload.modelAnswerImages) ? payload.modelAnswerImages.slice(0, 3) : [];
+      const extraCtx = payload.examNotes ? (" ملاحظات وتوزيع علامات إضافية من المعلمة: " + payload.examNotes + ".") : "";
+      const prompt = "أنتِ معلمة لغة عربية خبيرة. افحصي ورقة امتحان الطالبة كاملة مع جميع الأسئلة الفرعية (أ، ب، ج، 1، 2...) وقارني حلها بدقة مع الأسئلة" +
+        (modelImgs.length ? " ونموذج الإجابة المرفق" : "") +
         ". الأسئلة والمهارات هي: " + (payload.qLabels || "") + "." + extraCtx +
-        " اقرئي اسم الطالبة، وقدّري درجة كل سؤال رئيسي بناءً على الحل الكامل والفرعيات (أو من البوكس إن وُجد مع مطابقته بالفرعيات)، ورصدي كل خطأ دقيق في الأسئلة الفرعية. " +
+        " اقرئي اسم الطالبة، وقدّري درجة كل سؤال رئيسي بناءً على الحل الكامل والفرعيات ومطابقتها مع نموذج الإجابة، ورصدي كل خطأ دقيق في الأسئلة الفرعية. " +
         "أعيدي النتيجة بصيغة JSON فقط بدون أي نص إضافي بهذا الشكل: " +
         "{\\"studentName\\": \\"...\\", \\"scores\\": [number, ...], \\"subErrors\\": [{\\"question\\": \\"س1\\", \\"part\\": \\"فرع أ أو ب\\", \\"skill\\": \\"اسم المهارة\\", \\"issue\\": \\"وصف دقيق للخطأ\\", \\"deducted\\": 1}], \\"overallNote\\": \\"ملخص تشخيصي مختصر لنقاط القوة والضعف في ورقة الطالبة\\"}";
       const parts = [{ text: prompt }];
-      origImgs.forEach(function(im) {
-        if (im && im.data) parts.push({ inlineData: { mimeType: im.mimeType || "image/jpeg", data: im.data } });
-      });
-      studentImages.forEach(function(im) {
-        if (im && im.data) parts.push({ inlineData: { mimeType: im.mimeType || "image/jpeg", data: im.data } });
-      });
+      appendImages_(parts, "=== ورقة الامتحان الأصلي (الأسئلة) ===", origImgs, 3);
+      appendImages_(parts, "=== نموذج الإجابة (الإجابة النموذجية) ===", modelImgs, 3);
+      appendImages_(parts, "=== ورقة حل الطالبة ===", studentImages, 4);
       const result = callGeminiParts_(parts);
       return jsonOutput_({ ok: true, result: result });
     }
@@ -3514,7 +3760,7 @@ function doPost(e) {
     // إجراء الطالبة المسموح: تسليم ورقة العمل المحلولة وتسجيلها فقط (لا يكشف بيانات بقية الطالبات)
     let analysis = payload.analysis || null;
     if (payload.action === "analyzeAndLog" && payload.imageBase64) {
-      const ctx = payload.examNotes ? (" مرجع الامتحان/مفتاح الإجابة: " + payload.examNotes + ".") : "";
+      const ctx = payload.examNotes ? (" مرجع الامتحان/نموذج الإجابة: " + payload.examNotes + ".") : "";
       const prompt = "أنتِ معلمة لغة عربية خبيرة. افحصي صورة ورقة العمل المحلولة هذه في مهارة (" + (payload.skill || "كل الاختبار") + ") مع التركيز الدقيق على الإعراب، الاستخراج، الضبط بالحركات، والإملاء." + ctx +
         " أعيدي النتيجة بصيغة JSON فقط بهذا الهيكل: " +
         "{\\"score\\": 85, \\"status\\": \\"مُتقنة أو بحاجة لتدريب إضافي\\", \\"detectedErrors\\": \\"وصف واضح ودقيق للأخطاء\\", \\"explanation\\": \\"شرح مبسط وودود لسبب الخطأ وكيفية تصويبه\\", \\"newGaps\\": \\"أي فجوات أخرى إضافية أو لا توجد فجوات إضافية\\", \\"extraTasks\\": [\\"سؤال علاجي قصير 1\\", \\"سؤال علاجي قصير 2\\"]}";
@@ -3621,9 +3867,14 @@ function callGeminiParts_(parts) {
       const banner = document.getElementById("student-portal-banner");
       const liveLogCard = document.getElementById("teacher-live-log-card");
       const modeLabel = document.getElementById("student-mode-label");
+      const exitBtn = document.getElementById("exit-student-mode-btn");
       const privacyBtn = document.getElementById("privacy-toggle-btn");
       const resetBtn = document.getElementById("reset-demo-btn");
       const aiBtn = document.getElementById("open-ai-modal");
+      const rosterWrap = document.getElementById("ws-student-select-wrap");
+      const studentGrid = document.getElementById("ws-student-grid");
+      const codeLabel = document.getElementById("ws-student-code-label");
+      const stSel = document.getElementById("ws-student-select");
 
       if (state.studentMode) {
         kpiStrip.classList.add("hidden");
@@ -3633,7 +3884,12 @@ function callGeminiParts_(parts) {
         privacyBtn.classList.add("hidden");
         resetBtn.classList.add("hidden");
         aiBtn.classList.add("hidden");
-        modeLabel.textContent = "وضع المعلمة";
+        if (rosterWrap) rosterWrap.classList.add("hidden");
+        if (studentGrid) studentGrid.classList.remove("sm:grid-cols-2");
+        if (codeLabel) codeLabel.textContent = "اسمكِ / رمزكِ";
+        if (stSel) stSel.value = "";
+        modeLabel.textContent = "🔒 دخول المعلمة";
+        if (exitBtn) exitBtn.textContent = "🔒 دخول المعلمة (الرقم السري)";
         ALL_TABS.forEach((t) => {
           const sec = document.getElementById(`tab-${t}`);
           if (sec) sec.classList.toggle("hidden", t !== "worksheet-check");
@@ -3647,23 +3903,25 @@ function callGeminiParts_(parts) {
         privacyBtn.classList.remove("hidden");
         resetBtn.classList.remove("hidden");
         aiBtn.classList.remove("hidden");
+        if (rosterWrap) rosterWrap.classList.remove("hidden");
+        if (studentGrid) studentGrid.classList.add("sm:grid-cols-2");
+        if (codeLabel) codeLabel.textContent = "أو اكتبي اسمكِ / رمزكِ";
         modeLabel.textContent = "بوابة الطالبة";
         activateTab(state.activeTab);
       }
+      updateLockBtnUI();
       refreshIcons();
     }
 
     document.getElementById("student-mode-btn").addEventListener("click", () => {
-      if (state.studentMode && getTeacherPinHash()) {
-        setStudentMode(false);
-        lockTeacherPortal();
+      if (state.studentMode) {
+        showGateView(getTeacherPinHash() ? "unlock" : "setup");
       } else {
-        setStudentMode(!state.studentMode);
+        setStudentMode(true);
       }
     });
     document.getElementById("exit-student-mode-btn").addEventListener("click", () => {
-      setStudentMode(false);
-      if (getTeacherPinHash()) lockTeacherPortal();
+      showGateView(getTeacherPinHash() ? "unlock" : "setup");
     });
 
     // === TAB 4: SOLVED WORKSHEET SCANNER ===

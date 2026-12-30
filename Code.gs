@@ -3,11 +3,11 @@
 // 1) افتحي جدول Google Sheet الخاص بكِ ← Extensions (الإضافات) ← Apps Script
 // 2) امسحي أي كود موجود والصقي هذا الكود في Code.gs ثم احفظي (Ctrl+S)
 // 3) أضيفي مفتاح Gemini API مكان الجملة بالأسفل (أو في Project Settings ← Script Properties باسم GEMINI_API_KEY)
-// 4) [موصى به لحماية بوابة المعلمة] أضيفي رمزاً سرياً في TEACHER_PIN (أو في Script Properties باسم TEACHER_PIN) حتى لا تستطيع أي طالبة قراءة السجل أو قائمة الصف!
+// 4) [موصى به جداً] أضيفي رمزاً سرياً في TEACHER_PIN (أو في Script Properties باسم TEACHER_PIN) لحماية بيانات الطالبات
 // 5) اضغطي Deploy ← New deployment ← Web app ← Who has access: Anyone ثم انسخي رابط /exec إلى المنصة
 
 const GEMINI_API_KEY = "ضع_مفتاح_GEMINI_API_هنا";
-const TEACHER_PIN = ""; // اختياري وموصى به: مثال "4829"
+const TEACHER_PIN = ""; // مثال: "4829"
 const LIVE_LOG_SHEET = "سجل_المتابعة_الحي";
 const SUMMARY_SHEET = "ملخص_التشخيص";
 const ROSTER_SHEET = "كشف_الطالبات";
@@ -46,7 +46,7 @@ function getServerPin_() {
 
 function checkTeacherPin_(provided) {
   const expected = getServerPin_();
-  if (!expected) return true; // لم يُفعَّل قفل الخادم بعد
+  if (!expected) return true;
   return String(provided || "").trim() === expected;
 }
 
@@ -54,7 +54,7 @@ function unauthorizedOutput_() {
   return jsonOutput_({
     ok: false,
     error: "unauthorized",
-    message: "هذه العملية مخصّصة للمعلمة فقط. أدخلي رمز المعلمة الصحيح في الإعدادات."
+    message: "هذه العملية مخصّصة للمعلمة فقط. أدخلي رمز المعلمة الصحيح."
   });
 }
 
@@ -104,14 +104,21 @@ function findRowByLogId_(sheet, logId) {
   return -1;
 }
 
+function appendImages_(parts, label, arr, maxCount) {
+  const valid = (Array.isArray(arr) ? arr : []).filter(function(im) { return im && im.data; }).slice(0, maxCount);
+  if (!valid.length) return 0;
+  if (label) parts.push({ text: label });
+  valid.forEach(function(im) {
+    parts.push({ inlineData: { mimeType: im.mimeType || "image/jpeg", data: im.data } });
+  });
+  return valid.length;
+}
+
 function doGet(e) {
   try {
     const action = (e && e.parameter && e.parameter.action) ? String(e.parameter.action) : "logs";
     const providedPin = (e && e.parameter && e.parameter.pin) ? String(e.parameter.pin) : "";
-    // جميع عمليات القراءة مخصّصة للمعلمة فقط
-    if (!checkTeacherPin_(providedPin)) {
-      return unauthorizedOutput_();
-    }
+    if (!checkTeacherPin_(providedPin)) return unauthorizedOutput_();
 
     const ss = SpreadsheetApp.getActiveSpreadsheet();
 
@@ -128,8 +135,7 @@ function doGet(e) {
     if (action === "roster") {
       const sheet = ss.getSheetByName(ROSTER_SHEET) || ss.getSheets()[0];
       if (!sheet) return jsonOutput_({ ok: true, rows: [], sheetName: "" });
-      const values = sheet.getDataRange().getValues();
-      return jsonOutput_({ ok: true, sheetName: sheet.getName(), rows: values });
+      return jsonOutput_({ ok: true, sheetName: sheet.getName(), rows: sheet.getDataRange().getValues() });
     }
 
     const sheet = getOrCreateSheet_(LIVE_LOG_SHEET, LOG_HEADERS);
@@ -171,24 +177,23 @@ function doPost(e) {
     const payload = JSON.parse(e.postData.contents);
     const teacherPin = payload.teacherPin || "";
 
-    // الإجراءات المخصّصة للمعلمة فقط
     const teacherOnlyActions = ["extractExam", "syncSummary", "updateTeacherReview", "ocrScoreBox", "analyzeFullPaper"];
     if (teacherOnlyActions.indexOf(payload.action) !== -1 && !checkTeacherPin_(teacherPin)) {
       return unauthorizedOutput_();
     }
 
     if (payload.action === "extractExam") {
-      const images = Array.isArray(payload.images) ? payload.images : [];
-      if (!images.length) throw new Error("لم تُرفق صور الامتحان الأصلي.");
-      const prompt = "أنتِ معلمة لغة عربية خبيرة. اقرئي صور الامتحان الأصلي أو نموذج الإجابة المرفقة واستخرجي عنوان الاختبار (إن وجد)، وجميع الأسئلة والمهارات اللغوية التي يقيسها كل سؤال وعلامته العظمى، ومختصراً لنموذج الإجابة. " +
+      const examImgs = Array.isArray(payload.images) ? payload.images : [];
+      const modelImgs = Array.isArray(payload.modelAnswerImages) ? payload.modelAnswerImages : [];
+      if (!examImgs.length && !modelImgs.length) throw new Error("لم تُرفق صور الامتحان أو نموذج الإجابة.");
+      const prompt = "أنتِ معلمة لغة عربية خبيرة. اقرئي صفحات ورقة الامتحان الأصلي" +
+        (modelImgs.length ? " وصفحات نموذج الإجابة المرفقة" : "") +
+        " واستخرجي عنوان الاختبار (إن وجد)، وجميع الأسئلة والمهارات اللغوية التي يقيسها كل سؤال وعلامته العظمى، ومختصراً واضحاً للإجابة النموذجية وتوزيع العلامات الجزئية. " +
         "أعيدي النتيجة بصيغة JSON فقط بدون أي نص إضافي بهذا الشكل: " +
-        "{\"examTitle\": \"...\", \"answerNotes\": \"ملخص مختصر لمفتاح الإجابة إن ظهر\", \"skills\": [{\"label\": \"س1\", \"skill\": \"اسم المهارة\", \"domain\": \"نحو أو إملاء أو ضبط وشكل أو صرف أو قراءة أو شامل\", \"max\": 5}]}";
+        "{\"examTitle\": \"...\", \"answerNotes\": \"ملخص مختصر لمفتاح الإجابة وتوزيع العلامات\", \"skills\": [{\"label\": \"س1\", \"skill\": \"اسم المهارة\", \"domain\": \"نحو أو إملاء أو ضبط وشكل أو صرف أو قراءة أو شامل\", \"max\": 5}]}";
       const parts = [{ text: prompt }];
-      images.slice(0, 6).forEach(function(img) {
-        if (img && img.data) {
-          parts.push({ inlineData: { mimeType: img.mimeType || "image/jpeg", data: img.data } });
-        }
-      });
+      appendImages_(parts, "=== أولاً: ورقة الامتحان الأصلي (الأسئلة) ===", examImgs, 6);
+      appendImages_(parts, "=== ثانياً: نموذج الإجابة (الإجابة النموذجية) ===", modelImgs, 6);
       const result = callGeminiParts_(parts);
       return jsonOutput_({ ok: true, result: result });
     }
@@ -230,23 +235,21 @@ function doPost(e) {
         ? payload.studentImages.slice(0, 4)
         : (payload.imageBase64 ? [{ mimeType: payload.mimeType || "image/jpeg", data: payload.imageBase64 }] : []);
       if (!studentImages.length) throw new Error("لم تُرفق صور ورقة الطالبة.");
-      const extraCtx = payload.examNotes ? (" ملاحظات/مفتاح الإجابة: " + payload.examNotes + ".") : "";
       const origImgs = Array.isArray(payload.originalImages) && payload.originalImages.length
         ? payload.originalImages.slice(0, 3)
         : (payload.originalBase64 ? [{ mimeType: payload.originalMime || "image/jpeg", data: payload.originalBase64 }] : []);
-      const prompt = "أنتِ معلمة لغة عربية خبيرة. افحصي ورقة امتحان الطالبة كاملة مع جميع الأسئلة الفرعية (أ، ب، ج، 1، 2...)" +
-        (origImgs.length ? " (تم إرفاق " + origImgs.length + " صفحة من الامتحان الأصلي/نموذج الإجابة أولاً للمقارنة، ثم " + studentImages.length + " صفحة من حل الطالبة بعدها)" : "") +
+      const modelImgs = Array.isArray(payload.modelAnswerImages) ? payload.modelAnswerImages.slice(0, 3) : [];
+      const extraCtx = payload.examNotes ? (" ملاحظات وتوزيع علامات إضافية من المعلمة: " + payload.examNotes + ".") : "";
+      const prompt = "أنتِ معلمة لغة عربية خبيرة. افحصي ورقة امتحان الطالبة كاملة مع جميع الأسئلة الفرعية (أ، ب، ج، 1، 2...) وقارني حلها بدقة مع الأسئلة" +
+        (modelImgs.length ? " ونموذج الإجابة المرفق" : "") +
         ". الأسئلة والمهارات هي: " + (payload.qLabels || "") + "." + extraCtx +
-        " اقرئي اسم الطالبة، وقدّري درجة كل سؤال رئيسي بناءً على الحل الكامل والفرعيات (أو من البوكس إن وُجد مع مطابقته بالفرعيات)، ورصدي كل خطأ دقيق في الأسئلة الفرعية. " +
+        " اقرئي اسم الطالبة، وقدّري درجة كل سؤال رئيسي بناءً على الحل الكامل والفرعيات ومطابقتها مع نموذج الإجابة، ورصدي كل خطأ دقيق في الأسئلة الفرعية. " +
         "أعيدي النتيجة بصيغة JSON فقط بدون أي نص إضافي بهذا الشكل: " +
         "{\"studentName\": \"...\", \"scores\": [number, ...], \"subErrors\": [{\"question\": \"س1\", \"part\": \"فرع أ أو ب\", \"skill\": \"اسم المهارة\", \"issue\": \"وصف دقيق للخطأ\", \"deducted\": 1}], \"overallNote\": \"ملخص تشخيصي مختصر لنقاط القوة والضعف في ورقة الطالبة\"}";
       const parts = [{ text: prompt }];
-      origImgs.forEach(function(im) {
-        if (im && im.data) parts.push({ inlineData: { mimeType: im.mimeType || "image/jpeg", data: im.data } });
-      });
-      studentImages.forEach(function(im) {
-        if (im && im.data) parts.push({ inlineData: { mimeType: im.mimeType || "image/jpeg", data: im.data } });
-      });
+      appendImages_(parts, "=== ورقة الامتحان الأصلي (الأسئلة) ===", origImgs, 3);
+      appendImages_(parts, "=== نموذج الإجابة (الإجابة النموذجية) ===", modelImgs, 3);
+      appendImages_(parts, "=== ورقة حل الطالبة ===", studentImages, 4);
       const result = callGeminiParts_(parts);
       return jsonOutput_({ ok: true, result: result });
     }
@@ -254,7 +257,7 @@ function doPost(e) {
     // إجراء الطالبة المسموح: تسليم ورقة العمل المحلولة وتسجيلها فقط (لا يكشف بيانات بقية الطالبات)
     let analysis = payload.analysis || null;
     if (payload.action === "analyzeAndLog" && payload.imageBase64) {
-      const ctx = payload.examNotes ? (" مرجع الامتحان/مفتاح الإجابة: " + payload.examNotes + ".") : "";
+      const ctx = payload.examNotes ? (" مرجع الامتحان/نموذج الإجابة: " + payload.examNotes + ".") : "";
       const prompt = "أنتِ معلمة لغة عربية خبيرة. افحصي صورة ورقة العمل المحلولة هذه في مهارة (" + (payload.skill || "كل الاختبار") + ") مع التركيز الدقيق على الإعراب، الاستخراج، الضبط بالحركات، والإملاء." + ctx +
         " أعيدي النتيجة بصيغة JSON فقط بهذا الهيكل: " +
         "{\"score\": 85, \"status\": \"مُتقنة أو بحاجة لتدريب إضافي\", \"detectedErrors\": \"وصف واضح ودقيق للأخطاء\", \"explanation\": \"شرح مبسط وودود لسبب الخطأ وكيفية تصويبه\", \"newGaps\": \"أي فجوات أخرى إضافية أو لا توجد فجوات إضافية\", \"extraTasks\": [\"سؤال علاجي قصير 1\", \"سؤال علاجي قصير 2\"]}";
