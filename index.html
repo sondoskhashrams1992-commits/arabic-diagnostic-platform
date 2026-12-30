@@ -15,6 +15,7 @@
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js"></script>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Tajawal:wght@400;500;700;800&display=swap');
 
@@ -315,7 +316,7 @@
         </button>
         <button type="button" role="tab" id="tabbtn-papers" aria-selected="false" tabindex="-1" data-tab="papers" class="tab-btn flex items-center gap-1.5 rounded-xl px-3 py-2 text-xs sm:text-[13px] font-bold transition">
           <i data-lucide="scan-line" class="h-4 w-4 shrink-0"></i>
-          <span>2. قراءة الأوراق والبوكس</span>
+          <span>2. أوراق الطالبات والفرعيات</span>
         </button>
         <button type="button" role="tab" id="tabbtn-diagnosis" aria-selected="false" tabindex="-1" data-tab="diagnosis" class="tab-btn flex items-center gap-1.5 rounded-xl px-3 py-2 text-xs sm:text-[13px] font-bold transition">
           <i data-lucide="file-text" class="h-4 w-4 shrink-0"></i>
@@ -373,12 +374,12 @@
         <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3">
           <div>
             <h2 class="text-base font-extrabold text-[#0F4C5C]">أولاً: ارفعي الامتحان الأصلي (أو نموذج الإجابة)</h2>
-            <p class="text-xs text-slate-500">ارفعي صورة أو أكثر من نسخة الامتحان الأصلي ليستخدمها الذكاء الاصطناعي في استخراج المهارات ومقارنة أوراق الطالبات</p>
+            <p class="text-xs text-slate-500">ارفعي صورة أو عدة صور أو ملف <strong>PDF</strong> للامتحان الأصلي ليستخدمها الذكاء الاصطناعي في استخراج المهارات ومقارنة أوراق الطالبات</p>
           </div>
           <div class="flex flex-wrap gap-2">
             <label class="cursor-pointer rounded-xl bg-[#0F4C5C] px-4 py-2 text-xs font-bold text-white transition hover:bg-[#0B3A46]">
-              <span>+ رفع صور الامتحان الأصلي</span>
-              <input id="original-exam-upload" type="file" accept="image/*" multiple class="hidden" />
+              <span>+ رفع صور أو PDF للامتحان الأصلي</span>
+              <input id="original-exam-upload" type="file" accept="image/*,application/pdf,.pdf" multiple class="hidden" />
             </label>
             <button type="button" id="extract-exam-btn" class="flex items-center gap-1.5 rounded-xl border border-[#C59B27] bg-[#FBF5E6] px-3.5 py-2 text-xs font-bold text-[#8A6914] transition hover:bg-[#F5E9C9] disabled:opacity-60">
               <i data-lucide="sparkles" class="h-4 w-4"></i>
@@ -515,12 +516,12 @@
         <div class="lg:col-span-7 rounded-2xl border gold-border bg-white p-5 shadow-sm">
           <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
             <div>
-              <h2 class="text-base font-extrabold text-[#0F4C5C]">عارض أوراق الامتحان وبوكس العلامات</h2>
-              <p class="text-xs text-slate-500">ارفعي صورة أو عدة صور لأوراق الطالبات لقراءة البوكس ومطابقته</p>
+              <h2 class="text-base font-extrabold text-[#0F4C5C]">عارض ورقة الطالبة كاملة والأسئلة الفرعية</h2>
+              <p class="text-xs text-slate-500">صوّري ورقة الطالبة <strong>كاملة</strong> (أو ارفعيها PDF) ليكشف النظام أخطاء كل سؤال فرعي (أ، ب، ج...)</p>
             </div>
             <label class="cursor-pointer rounded-xl bg-[#0F4C5C] px-4 py-2 text-xs font-bold text-white hover:bg-[#0B3A46]">
-              <span>+ رفع صور الأوراق</span>
-              <input id="paper-upload" type="file" accept="image/*" multiple class="hidden" />
+              <span>+ رفع صور أو PDF</span>
+              <input id="paper-upload" type="file" accept="image/*,application/pdf,.pdf" multiple class="hidden" />
             </label>
           </div>
 
@@ -528,32 +529,43 @@
 
           <div class="mt-3 flex min-h-[340px] flex-col items-center justify-center rounded-2xl border-2 border-dashed border-slate-200 bg-[#FAF8F4] p-4">
             <img id="active-paper-img" src="" alt="ورقة الامتحان" class="hidden max-h-[420px] max-w-full rounded-xl object-contain shadow" />
+            <div id="active-paper-pdf-card" class="hidden flex-col items-center justify-center rounded-2xl border border-[#E5D5B0] bg-white px-8 py-6 text-center shadow-sm">
+              <i data-lucide="file-text" class="mb-2 h-12 w-12 text-rose-600"></i>
+              <p class="text-sm font-extrabold text-[#0F4C5C]">ملف PDF جاهز للتحليل بالذكاء الاصطناعي</p>
+              <p id="active-paper-pdf-name" class="mt-1 text-xs text-slate-500"></p>
+            </div>
             <p id="active-paper-caption" class="mt-2 hidden text-xs font-medium text-slate-500"></p>
             <div id="paper-placeholder" class="text-center text-slate-400">
               <i data-lucide="image-plus" class="mx-auto mb-2 h-10 w-10 text-slate-300"></i>
-              <p class="text-sm font-medium">لم تُرفع صور بعد</p>
-              <p class="mt-1 text-xs">يمكنكِ رفع صور أوراق الامتحان هنا، أو اختيار الطالبة لإدخال علامات البوكس مباشرة</p>
+              <p class="text-sm font-medium">لم تُرفع صور أو ملفات PDF بعد</p>
+              <p class="mt-1 text-xs">يمكنكِ رفع ورقة الطالبة كاملة هنا لتحليل الفرعيات، أو اختيار الطالبة لتعديل الدرجات يدوياً</p>
             </div>
           </div>
 
-          <div class="mt-3 flex flex-wrap items-center justify-between gap-2">
-            <button type="button" id="ai-ocr-btn" class="flex items-center gap-2 rounded-xl border border-[#C59B27] bg-[#FBF5E6] px-4 py-2 text-xs font-bold text-[#8A6914] transition hover:bg-[#F5E9C9] disabled:opacity-60">
-              <i data-lucide="sparkles" class="h-4 w-4"></i>
-              <span id="ai-ocr-btn-label">استخراج العلامات بالذكاء الاصطناعي (AI)</span>
-            </button>
-            <span id="ocr-status" class="text-xs font-medium text-slate-600"></span>
+          <div class="mt-3 space-y-2">
+            <label class="flex items-center gap-2 text-xs text-slate-600 cursor-pointer">
+              <input type="checkbox" id="analyze-all-pages-chk" class="accent-[#0F4C5C]" />
+              <span>تحليل جميع الصفحات المرفوعة معاً (اختاريها إذا كانت كل الصفحات لنفس الطالبة، حتى 4 صفحات)</span>
+            </label>
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <button type="button" id="ai-ocr-btn" class="flex items-center gap-2 rounded-xl border border-[#C59B27] bg-[#FBF5E6] px-4 py-2 text-xs font-bold text-[#8A6914] transition hover:bg-[#F5E9C9] disabled:opacity-60">
+                <i data-lucide="sparkles" class="h-4 w-4"></i>
+                <span id="ai-ocr-btn-label">تحليل الورقة كاملة وكشف أخطاء الفرعيات (AI)</span>
+              </button>
+              <span id="ocr-status" class="text-xs font-medium text-slate-600"></span>
+            </div>
           </div>
         </div>
 
-        <!-- Score Box Entry Matched to Excel Row (5 cols) -->
+        <!-- Score Entry + Sub-question Errors Matched to Student (5 cols) -->
         <div class="lg:col-span-5 rounded-2xl border gold-border bg-white p-5 shadow-sm">
           <div class="border-b border-slate-100 pb-3">
-            <h2 class="text-base font-extrabold text-[#0F4C5C]">مطابقة «بوكس العلامات» مع الإكسل</h2>
-            <p class="text-xs text-slate-500">اختاري الطالبة وأدخلي علامة كل سؤال كما يظهر في أعلى الورقة</p>
+            <h2 class="text-base font-extrabold text-[#0F4C5C]">درجات الأسئلة وتحليل الفرعيات</h2>
+            <p class="text-xs text-slate-500">تُملأ تلقائياً من الورقة الكاملة (أو عدّليها يدوياً) وتُحفظ للطالبة</p>
           </div>
 
           <div class="mt-4">
-            <label for="score-student-select" class="block text-xs font-bold text-slate-700">الطالبة المطابقة في جدول الإكسل</label>
+            <label for="score-student-select" class="block text-xs font-bold text-slate-700">الطالبة المطابقة في جدول الصف</label>
             <select id="score-student-select" class="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm font-bold text-[#0F4C5C] focus:border-[#0F4C5C] focus:outline-none"></select>
           </div>
 
@@ -564,6 +576,12 @@
               <span class="text-xs font-bold text-[#0F4C5C]">المجموع الكلي المحتسب:</span>
               <span id="live-student-total" class="text-lg font-extrabold text-[#0F4C5C]">0 / 0</span>
             </div>
+          </div>
+
+          <div id="sub-errors-box" class="mt-4 hidden rounded-xl border border-amber-200 bg-amber-50/70 p-3.5 text-xs">
+            <h3 class="font-extrabold text-amber-900">تفاصيل أخطاء الأسئلة الفرعية المرصودة</h3>
+            <p id="sub-errors-note" class="mt-1 text-slate-700"></p>
+            <ul id="sub-errors-list" class="mt-2 space-y-1.5"></ul>
           </div>
 
           <div class="mt-4 flex gap-2">
@@ -660,18 +678,31 @@
           </div>
 
           <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1.5">صورة ورقة العمل المحلولة (تصوير مباشر أو من الجهاز)</label>
-            <label class="flex cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-[#C59B27] bg-[#FBF5E6]/50 p-5 text-center transition hover:bg-[#FBF5E6]">
-              <i data-lucide="camera" class="h-8 w-8 text-[#0F4C5C]"></i>
-              <span class="mt-2 text-sm font-bold text-[#0F4C5C]">اضغطي هنا لتصوير الورقة أو اختيار صورة</span>
-              <span class="mt-1 text-xs text-slate-500">تأكدي من وضوح الخط والإضاءة الجيدة (يُضغط حجم الصورة تلقائياً)</span>
-              <input id="ws-image-upload" type="file" accept="image/*" capture="environment" class="hidden" />
-            </label>
+            <label class="block text-xs font-bold text-slate-700 mb-1.5">ورقة العمل المحلولة (صورة أو ملف PDF)</label>
+            <div class="flex flex-col items-center justify-center rounded-2xl border-2 border-dashed border-[#C59B27] bg-[#FBF5E6]/50 p-4 text-center">
+              <i data-lucide="file-up" class="h-8 w-8 text-[#0F4C5C]"></i>
+              <p class="mt-2 text-xs text-slate-600">اختاري صورة من جهازكِ أو ملف <strong>PDF</strong> أو صوّري الورقة مباشرة بالكاميرا</p>
+              <div class="mt-3 flex flex-wrap justify-center gap-2">
+                <label class="cursor-pointer rounded-xl bg-[#0F4C5C] px-3.5 py-2 text-xs font-bold text-white hover:bg-[#0B3A46]">
+                  <span>اختيار صورة أو PDF</span>
+                  <input id="ws-image-upload" type="file" accept="image/*,application/pdf,.pdf" class="hidden" />
+                </label>
+                <label class="cursor-pointer rounded-xl border border-[#C59B27] bg-white px-3.5 py-2 text-xs font-bold text-[#8A6914] hover:bg-[#FBF5E6]">
+                  <span>تصوير بالكاميرا</span>
+                  <input id="ws-camera-upload" type="file" accept="image/*" capture="environment" class="hidden" />
+                </label>
+              </div>
+            </div>
           </div>
 
           <div id="ws-preview-wrap" class="hidden rounded-xl border border-slate-200 bg-slate-50 p-2 relative">
             <img id="ws-preview-img" src="" alt="معاينة ورقة العمل المحلولة" class="max-h-64 w-full rounded-lg object-contain" />
-            <button type="button" id="ws-remove-img-btn" aria-label="إزالة الصورة" class="absolute top-3 left-3 rounded-lg bg-slate-900/70 px-2 py-1 text-xs font-bold text-white hover:bg-rose-700">إزالة ✕</button>
+            <div id="ws-preview-pdf-card" class="hidden flex-col items-center justify-center py-6 text-center">
+              <i data-lucide="file-text" class="mb-2 h-10 w-10 text-rose-600"></i>
+              <p class="text-xs font-extrabold text-[#0F4C5C]">ملف PDF جاهز للتحليل</p>
+              <p id="ws-preview-pdf-name" class="mt-0.5 text-[11px] text-slate-500"></p>
+            </div>
+            <button type="button" id="ws-remove-img-btn" aria-label="إزالة الملف" class="absolute top-3 left-3 rounded-lg bg-slate-900/70 px-2 py-1 text-xs font-bold text-white hover:bg-rose-700">إزالة ✕</button>
           </div>
 
           <button type="button" id="analyze-worksheet-btn" class="flex w-full items-center justify-center gap-2 rounded-xl bg-[#0F4C5C] px-4 py-3 text-sm font-extrabold text-white shadow-md transition hover:bg-[#0B3A46] disabled:opacity-60">
@@ -911,6 +942,71 @@
         img.onerror = () => resolve(dataUrl);
         img.src = dataUrl;
       });
+    }
+
+    function isPdfDataUrl(dataUrl) {
+      return typeof dataUrl === "string" && dataUrl.startsWith("data:application/pdf");
+    }
+
+    async function fileToExamPages(file, { maxPages = 6, maxDim = 1200, quality = 0.74 } = {}) {
+      const isPdf = file.type === "application/pdf" || /\.pdf$/i.test(file.name || "");
+      const readAsDataUrl = () => new Promise((resolve) => {
+        const reader = new FileReader();
+        reader.onload = (ev) => resolve(ev.target.result);
+        reader.onerror = () => resolve(null);
+        reader.readAsDataURL(file);
+      });
+
+      if (!isPdf) {
+        const rawUrl = await readAsDataUrl();
+        if (!rawUrl) return [];
+        const compressed = await compressImageDataUrl(rawUrl, maxDim, quality);
+        return [{
+          name: file.name,
+          dataUrl: compressed,
+          mimeType: compressed.split(";")[0].split(":")[1] || "image/jpeg"
+        }];
+      }
+
+      if (window.pdfjsLib && typeof window.pdfjsLib.getDocument === "function") {
+        try {
+          if (!window.pdfjsLib.GlobalWorkerOptions.workerSrc) {
+            window.pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js";
+          }
+          const arrBuf = await file.arrayBuffer();
+          const pdf = await window.pdfjsLib.getDocument({ data: arrBuf }).promise;
+          const total = Math.min(pdf.numPages, maxPages);
+          const pages = [];
+          for (let pageNum = 1; pageNum <= total; pageNum++) {
+            const page = await pdf.getPage(pageNum);
+            const vp0 = page.getViewport({ scale: 1 });
+            const scale = Math.min(2, maxDim / Math.max(vp0.width, vp0.height));
+            const viewport = page.getViewport({ scale: Math.max(1, scale) });
+            const canvas = document.createElement("canvas");
+            canvas.width = Math.max(1, Math.round(viewport.width));
+            canvas.height = Math.max(1, Math.round(viewport.height));
+            const ctx = canvas.getContext("2d");
+            ctx.fillStyle = "#FFFFFF";
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            await page.render({ canvasContext: ctx, viewport }).promise;
+            pages.push({
+              name: `${file.name} (ص ${pageNum})`,
+              dataUrl: canvas.toDataURL("image/jpeg", quality),
+              mimeType: "image/jpeg"
+            });
+          }
+          if (pdf.numPages > maxPages) {
+            showToast(`تمت قراءة أول ${maxPages} صفحات من ملف PDF (من أصل ${pdf.numPages}).`);
+          }
+          return pages;
+        } catch (err) {
+          // Fall back to raw PDF below
+        }
+      }
+
+      const rawPdf = await readAsDataUrl();
+      if (!rawPdf) return [];
+      return [{ name: file.name, dataUrl: rawPdf, mimeType: "application/pdf" }];
     }
 
     function parseGeminiJson(rawText) {
@@ -1441,10 +1537,20 @@
           state.originalExamPapers.forEach((p, idx) => {
             const card = document.createElement("div");
             card.className = "relative rounded-xl border border-[#E5D5B0] bg-[#FAF8F4] p-1.5";
-            card.innerHTML = `
-              <img src="${p.dataUrl}" alt="${escapeHtml(p.name)}" class="h-28 w-24 rounded-lg object-cover" />
-              <p class="mt-1 w-24 truncate text-center text-[10px] font-bold text-slate-600">صفحة ${idx + 1}</p>
-            `;
+            if (isPdfDataUrl(p.dataUrl)) {
+              card.innerHTML = `
+                <div class="flex h-28 w-24 flex-col items-center justify-center rounded-lg bg-white text-center border border-rose-200">
+                  <i data-lucide="file-text" class="h-8 w-8 text-rose-600"></i>
+                  <span class="mt-1 text-[10px] font-extrabold text-rose-700">PDF</span>
+                </div>
+                <p class="mt-1 w-24 truncate text-center text-[10px] font-bold text-slate-600" title="${escapeHtml(p.name)}">${escapeHtml(p.name)}</p>
+              `;
+            } else {
+              card.innerHTML = `
+                <img src="${p.dataUrl}" alt="${escapeHtml(p.name)}" class="h-28 w-24 rounded-lg object-cover" />
+                <p class="mt-1 w-24 truncate text-center text-[10px] font-bold text-slate-600">صفحة ${idx + 1}</p>
+              `;
+            }
             const del = document.createElement("button");
             del.type = "button";
             del.className = "absolute -top-1.5 -left-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-rose-600 text-[10px] font-bold text-white shadow hover:bg-rose-700";
@@ -1458,6 +1564,7 @@
             card.appendChild(del);
             thumbsEl.appendChild(card);
           });
+          refreshIcons();
         }
       }
 
@@ -1470,7 +1577,7 @@
         const hasOrig = state.originalExamPapers.length > 0 || Boolean(state.originalExamNotes);
         if (hasOrig) {
           const titlePart = state.examTitle ? ` «${state.examTitle}»` : "";
-          refStatus.textContent = `✓ الامتحان الأصلي${titlePart} مرفق (${state.originalExamPapers.length} صفحة) — سيُستخدم للمقارنة عند التحليل بالذكاء الاصطناعي.`;
+          refStatus.textContent = `✓ الامتحان الأصلي${titlePart} مرفق (${state.originalExamPapers.length} صفحة/ملف) — سيُستخدم للمقارنة عند التحليل بالذكاء الاصطناعي.`;
           peekBtn.classList.remove("hidden");
         } else {
           refStatus.textContent = "الامتحان الأصلي غير مرفق بعد — يمكنكِ رفعه من التبويب 1 للمقارنة الدقيقة.";
@@ -1481,7 +1588,9 @@
       }
       if (peekImgs) {
         peekImgs.innerHTML = state.originalExamPapers.map((p, i) =>
-          `<div class="shrink-0 text-center"><img src="${p.dataUrl}" alt="${escapeHtml(p.name)}" class="h-56 w-auto rounded-xl border border-slate-200 object-contain shadow-sm" /><span class="mt-1 block text-[10px] text-slate-500">صفحة ${i + 1}</span></div>`
+          isPdfDataUrl(p.dataUrl)
+            ? `<div class="shrink-0 flex h-40 w-36 flex-col items-center justify-center rounded-xl border border-rose-200 bg-rose-50/40 p-3 text-center"><i data-lucide="file-text" class="h-10 w-10 text-rose-600"></i><span class="mt-1 text-xs font-extrabold text-rose-700">ملف PDF</span><span class="mt-0.5 w-full truncate text-[10px] text-slate-600">${escapeHtml(p.name)}</span></div>`
+            : `<div class="shrink-0 text-center"><img src="${p.dataUrl}" alt="${escapeHtml(p.name)}" class="h-56 w-auto rounded-xl border border-slate-200 object-contain shadow-sm" /><span class="mt-1 block text-[10px] text-slate-500">صفحة ${i + 1}</span></div>`
         ).join("");
       }
       if (peekNotes) {
@@ -1711,6 +1820,31 @@
           if (state.activeTab === "summary") renderSummaryAndGroups();
         });
       });
+
+      renderSubErrorsBox(st);
+    }
+
+    function renderSubErrorsBox(st) {
+      const box = document.getElementById("sub-errors-box");
+      const noteEl = document.getElementById("sub-errors-note");
+      const listEl = document.getElementById("sub-errors-list");
+      if (!box || !noteEl || !listEl) return;
+      const errs = st && Array.isArray(st.subErrors) ? st.subErrors : [];
+      const note = st && st.overallNote ? String(st.overallNote).trim() : "";
+      if (!errs.length && !note) {
+        box.classList.add("hidden");
+        return;
+      }
+      box.classList.remove("hidden");
+      noteEl.textContent = note;
+      noteEl.classList.toggle("hidden", !note);
+      listEl.innerHTML = errs.map((e) => {
+        const qLabel = escapeHtml(e.question || "");
+        const partLabel = e.part ? ` — ${escapeHtml(e.part)}` : "";
+        const skillLabel = e.skill ? ` (${escapeHtml(e.skill)})` : "";
+        const dedLabel = e.deducted ? ` <span class="text-rose-700 font-bold">[−${escapeHtml(e.deducted)}]</span>` : "";
+        return `<li class="rounded-lg bg-white border border-amber-200 px-2.5 py-1.5 leading-relaxed text-slate-800"><strong class="text-[#0F4C5C]">${qLabel}${partLabel}</strong>${skillLabel}: ${escapeHtml(e.issue || "")}${dedLabel}</li>`;
+      }).join("");
     }
 
     function renderDiagnosisAndWorksheet() {
@@ -1739,6 +1873,16 @@
       const guide = targetSkill ? getSkillGuide(targetSkill) : null;
       const currentYear = new Date().getFullYear();
 
+      const subErrs = Array.isArray(st.subErrors) ? st.subErrors : [];
+      const subErrHtml = subErrs.length ? `
+        <div>
+          <p class="text-xs font-bold text-slate-500">تفاصيل أخطاء الفرعيات من الورقة:</p>
+          <ul class="mt-1 space-y-1">
+            ${subErrs.map((e) => `<li class="rounded-lg border border-rose-200 bg-rose-50/70 px-2.5 py-1 text-[11px] leading-relaxed text-slate-800"><strong>${escapeHtml(e.question || "")}${e.part ? ` (${escapeHtml(e.part)})` : ""}:</strong> ${escapeHtml(e.issue || "")}</li>`).join("")}
+          </ul>
+        </div>
+      ` : "";
+
       profEl.innerHTML = `
         <div class="flex items-center justify-between rounded-xl bg-[#FAF8F4] p-3">
           <span class="font-bold text-slate-800">${safeName}</span>
@@ -1760,6 +1904,7 @@
             </div>
           `).join("") : `<div class="mt-1 rounded-lg bg-emerald-50 px-3 py-2 text-xs font-bold text-emerald-700">أتقنت جميع مهارات الاختبار بتفوق.</div>`}
         </div>
+        ${subErrHtml}
         ${diag.primaryGap ? `
           <div>
             <label for="gap-type-override" class="text-xs font-bold text-slate-500">تشخيص نوع الفجوة:</label>
@@ -2232,28 +2377,29 @@
 
     // === TAB 2: EXAM PAPER VIEWER & AI OCR ===
     document.getElementById("paper-upload").addEventListener("change", async (e) => {
-      const files = Array.from(e.target.files);
+      const files = Array.from(e.target.files || []);
       if (!files.length) return;
+      const hasPdf = files.some((f) => f.type === "application/pdf" || /\.pdf$/i.test(f.name || ""));
+      if (hasPdf) showToast("جارٍ تجهيز صفحات ملف PDF...");
+      let addedCount = 0;
       for (const file of files) {
-        const dataUrl = await new Promise((resolve) => {
-          const reader = new FileReader();
-          reader.onload = (ev) => resolve(ev.target.result);
-          reader.onerror = () => resolve(null);
-          reader.readAsDataURL(file);
-        });
-        if (dataUrl) {
-          state.uploadedPapers.push({ name: file.name, dataUrl });
+        const pages = await fileToExamPages(file, { maxPages: 10, maxDim: 1600, quality: 0.80 });
+        pages.forEach((p) => {
+          state.uploadedPapers.push({ name: p.name, dataUrl: p.dataUrl });
           if (state.activePaperIndex === -1) state.activePaperIndex = 0;
-        }
+          addedCount++;
+        });
       }
       renderPaperViewer();
-      showToast(`تم رفع ${files.length} صورة ورقة امتحان`);
+      showToast(`تم رفع ${addedCount} صفحة / ملف من أوراق الطالبات ✓`);
       e.target.value = "";
     });
 
     function renderPaperViewer() {
       const thumbs = document.getElementById("paper-thumbs");
       const imgEl = document.getElementById("active-paper-img");
+      const pdfCard = document.getElementById("active-paper-pdf-card");
+      const pdfName = document.getElementById("active-paper-pdf-name");
       const captionEl = document.getElementById("active-paper-caption");
       const ph = document.getElementById("paper-placeholder");
       thumbs.innerHTML = "";
@@ -2261,6 +2407,7 @@
       if (state.uploadedPapers.length === 0) {
         state.activePaperIndex = -1;
         imgEl.classList.add("hidden");
+        if (pdfCard) { pdfCard.classList.add("hidden"); pdfCard.classList.remove("flex"); }
         captionEl.classList.add("hidden");
         ph.classList.remove("hidden");
         return;
@@ -2277,7 +2424,11 @@
         btn.type = "button";
         btn.className = `rounded-xl border p-1 block ${idx === state.activePaperIndex ? "border-[#0F4C5C] bg-[#E8F1F2] ring-2 ring-[#0F4C5C]/20" : "border-slate-200 bg-white"}`;
         btn.setAttribute("aria-label", `عرض الورقة ${idx + 1}: ${p.name}`);
-        btn.innerHTML = `<img src="${p.dataUrl}" alt="${escapeHtml(p.name)}" class="h-14 w-14 rounded-lg object-cover" />`;
+        if (isPdfDataUrl(p.dataUrl)) {
+          btn.innerHTML = `<div class="flex h-14 w-14 flex-col items-center justify-center rounded-lg bg-rose-50 text-rose-600"><i data-lucide="file-text" class="h-6 w-6"></i><span class="text-[9px] font-extrabold">PDF</span></div>`;
+        } else {
+          btn.innerHTML = `<img src="${p.dataUrl}" alt="${escapeHtml(p.name)}" class="h-14 w-14 rounded-lg object-cover" />`;
+        }
         btn.addEventListener("click", () => {
           state.activePaperIndex = idx;
           renderPaperViewer();
@@ -2287,8 +2438,8 @@
         delBtn.type = "button";
         delBtn.className = "absolute -top-1.5 -left-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-rose-600 text-[10px] font-bold text-white shadow hover:bg-rose-700";
         delBtn.textContent = "×";
-        delBtn.title = "حذف الصورة";
-        delBtn.setAttribute("aria-label", `حذف الصورة ${p.name}`);
+        delBtn.title = "حذف الورقة";
+        delBtn.setAttribute("aria-label", `حذف ${p.name}`);
         delBtn.addEventListener("click", (ev) => {
           ev.stopPropagation();
           state.uploadedPapers.splice(idx, 1);
@@ -2305,12 +2456,23 @@
 
       const active = state.uploadedPapers[state.activePaperIndex];
       if (active) {
-        imgEl.src = active.dataUrl;
-        imgEl.classList.remove("hidden");
+        if (isPdfDataUrl(active.dataUrl)) {
+          imgEl.classList.add("hidden");
+          if (pdfCard) {
+            pdfCard.classList.remove("hidden");
+            pdfCard.classList.add("flex");
+            if (pdfName) pdfName.textContent = active.name;
+          }
+        } else {
+          if (pdfCard) { pdfCard.classList.add("hidden"); pdfCard.classList.remove("flex"); }
+          imgEl.src = active.dataUrl;
+          imgEl.classList.remove("hidden");
+        }
         captionEl.textContent = `ورقة ${state.activePaperIndex + 1} من ${state.uploadedPapers.length} — ${active.name}`;
         captionEl.classList.remove("hidden");
         ph.classList.add("hidden");
       }
+      refreshIcons();
     }
 
     // === AI SETTINGS MODAL (Native <dialog>, single clean wiring) ===
@@ -2425,22 +2587,20 @@
     document.getElementById("original-exam-upload").addEventListener("change", async (e) => {
       const files = Array.from(e.target.files || []);
       if (!files.length) return;
+      const hasPdf = files.some((f) => f.type === "application/pdf" || /\.pdf$/i.test(f.name || ""));
+      if (hasPdf) showToast("جارٍ تحويل صفحات ملف PDF للامتحان الأصلي...");
+      let addedCount = 0;
       for (const file of files) {
-        const rawUrl = await new Promise((resolve) => {
-          const reader = new FileReader();
-          reader.onload = (ev) => resolve(ev.target.result);
-          reader.onerror = () => resolve(null);
-          reader.readAsDataURL(file);
+        const pages = await fileToExamPages(file, { maxPages: 6, maxDim: 1200, quality: 0.74 });
+        pages.forEach((p) => {
+          state.originalExamPapers.push({ name: p.name, dataUrl: p.dataUrl });
+          addedCount++;
         });
-        if (rawUrl) {
-          const compressed = await compressImageDataUrl(rawUrl, 1200, 0.72);
-          state.originalExamPapers.push({ name: file.name, dataUrl: compressed });
-        }
       }
       state.isSampleData = false;
       saveState();
       renderOriginalExamUI();
-      showToast(`تم رفع ${files.length} صفحة من الامتحان الأصلي ✓`);
+      showToast(`تم رفع ${addedCount} صفحة / ملف من الامتحان الأصلي ✓`);
       e.target.value = "";
     });
 
@@ -2458,7 +2618,7 @@
     document.getElementById("extract-exam-btn").addEventListener("click", async () => {
       const statusEl = document.getElementById("extract-exam-status");
       if (!state.originalExamPapers.length) {
-        showToast("ارفعي صورة الامتحان الأصلي أولاً");
+        showToast("ارفعي صورة أو ملف PDF للامتحان الأصلي أولاً");
         return;
       }
       const apiKey = getGeminiKey();
@@ -2475,7 +2635,7 @@
       statusEl.textContent = "جارٍ تحليل صفحات الامتحان الأصلي واستخراج الأسئلة والمهارات...";
 
       try {
-        const imgs = state.originalExamPapers.slice(0, 4).map((p) => ({
+        const imgs = state.originalExamPapers.slice(0, 6).map((p) => ({
           mimeType: p.dataUrl.split(";")[0].split(":")[1] || "image/jpeg",
           data: p.dataUrl.split(",")[1]
         }));
@@ -2678,47 +2838,60 @@
       }
     });
 
-    // === AI OCR FOR EXAM PAPER SCORE BOX (Now Original-Exam-Aware!) ===
+    // === AI FULL-PAPER & SUB-QUESTION ANALYSIS (Original-Exam-Aware + PDF-Safe!) ===
     document.getElementById("ai-ocr-btn").addEventListener("click", async () => {
       const apiKey = getGeminiKey();
       const sheetsUrl = getSheetsUrl();
       if (!apiKey && !sheetsUrl) {
         openSettingsModal();
-        showToast("أدخلي مفتاح Gemini API أو رابط Google Apps Script لتفعيل القراءة الآلية");
+        showToast("أدخلي مفتاح Gemini API أو رابط Google Apps Script لتفعيل التحليل الذكي");
         return;
       }
       if (state.activePaperIndex < 0 || !state.uploadedPapers[state.activePaperIndex]) {
-        showToast("يرجى رفع صورة ورقة الامتحان أولاً");
+        showToast("يرجى رفع صورة أو ملف PDF لورقة الطالبة أولاً");
         return;
       }
       const btn = document.getElementById("ai-ocr-btn");
       const btnLabel = document.getElementById("ai-ocr-btn-label");
       const statusEl = document.getElementById("ocr-status");
       btn.disabled = true;
-      btnLabel.innerHTML = `<span class="spinner"></span> جارٍ التحليل...`;
-      statusEl.textContent = "جارٍ ضغط الصورة وقراءة بوكس العلامات ومطابقته...";
+      btnLabel.innerHTML = `<span class="spinner"></span> جارٍ تحليل الورقة كاملة...`;
 
       try {
-        const paper = state.uploadedPapers[state.activePaperIndex];
-        const compressed = await compressImageDataUrl(paper.dataUrl, 1600, 0.84);
-        const base64Data = compressed.split(",")[1];
-        const mimeType = compressed.split(";")[0].split(":")[1] || "image/jpeg";
+        const useAllPages = Boolean(document.getElementById("analyze-all-pages-chk")?.checked);
+        const targetPapers = useAllPages
+          ? state.uploadedPapers.slice(0, 4)
+          : [state.uploadedPapers[state.activePaperIndex]];
+        statusEl.textContent = `جارٍ قراءة ${targetPapers.length} صفحة/ملف ومقارنتها بالامتحان الأصلي وكشف أخطاء الفرعيات...`;
+
+        const studentImages = [];
+        for (const p of targetPapers) {
+          const dataUrl = isPdfDataUrl(p.dataUrl)
+            ? p.dataUrl
+            : await compressImageDataUrl(p.dataUrl, 1600, 0.84);
+          studentImages.push({
+            mimeType: dataUrl.split(";")[0].split(":")[1] || "image/jpeg",
+            data: dataUrl.split(",")[1]
+          });
+        }
+
+        const originalImages = state.originalExamPapers.slice(0, 3).map((p) => ({
+          mimeType: p.dataUrl.split(";")[0].split(":")[1] || "image/jpeg",
+          data: p.dataUrl.split(",")[1]
+        }));
         const qLabels = state.skills.map((q) => `${q.label} (${q.skill}, العظمى ${q.max})`).join(", ");
-        const origRef = state.originalExamPapers[0] || null;
-        const origBase64 = origRef ? origRef.dataUrl.split(",")[1] : "";
-        const origMime = origRef ? (origRef.dataUrl.split(";")[0].split(":")[1] || "image/jpeg") : "image/jpeg";
         const examNotes = state.originalExamNotes || "";
 
         let parsed = null;
         if (apiKey) {
-          const prompt = `اقرئي اسم الطالبة وعلامات الأسئلة من بوكس العلامات في ورقة الامتحان` +
-            (origRef ? ` (الصورة الأولى هي الامتحان الأصلي للمرجع، والصورة الثانية هي ورقة الطالبة)` : ``) +
-            `. الأسئلة هي: ${qLabels}.` +
+          const prompt = `أنتِ معلمة لغة عربية خبيرة. افحصي ورقة امتحان الطالبة كاملة مع جميع الأسئلة الفرعية (أ، ب، ج، 1، 2...)` +
+            (originalImages.length ? ` (تم إرفاق ${originalImages.length} صفحة من الامتحان الأصلي/نموذج الإجابة أولاً للمقارنة، ثم ${studentImages.length} صفحة من حل الطالبة بعدها)` : ``) +
+            `. الأسئلة والمهارات هي: ${qLabels}.` +
             (examNotes ? ` ملاحظات/مفتاح الإجابة: ${examNotes}.` : ``) +
-            ` أعد النتيجة بصيغة JSON فقط بهذا الشكل: {"studentName": "...", "scores": [number, ...]}`;
+            ` اقرئي اسم الطالبة، وقدّري درجة كل سؤال رئيسي بناءً على الحل الكامل والفرعيات (أو من البوكس إن وُجد مع مطابقته بالفرعيات)، ورصدي كل خطأ دقيق في الأسئلة الفرعية. أعيدي النتيجة بصيغة JSON فقط بدون أي نص إضافي بهذا الشكل: {"studentName": "...", "scores": [number, ...], "subErrors": [{"question": "س1", "part": "فرع أ أو ب", "skill": "اسم المهارة", "issue": "وصف دقيق للخطأ", "deducted": 1}], "overallNote": "ملخص تشخيصي مختصر لنقاط القوة والضعف في ورقة الطالبة"}`;
           const parts = [{ text: prompt }];
-          if (origBase64) parts.push({ inlineData: { mimeType: origMime, data: origBase64 } });
-          parts.push({ inlineData: { mimeType, data: base64Data } });
+          originalImages.forEach((im) => parts.push({ inlineData: { mimeType: im.mimeType, data: im.data } }));
+          studentImages.forEach((im) => parts.push({ inlineData: { mimeType: im.mimeType, data: im.data } }));
 
           const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent`, {
             method: "POST",
@@ -2740,14 +2913,11 @@
             method: "POST",
             headers: { "Content-Type": "text/plain;charset=utf-8" },
             body: JSON.stringify({
-              action: "ocrScoreBox",
-              imageBase64: base64Data,
-              mimeType,
+              action: "analyzeFullPaper",
+              studentImages,
+              originalImages,
               qLabels,
-              examNotes,
-              hasOriginal: Boolean(origBase64),
-              originalBase64: origBase64 || undefined,
-              originalMime: origMime
+              examNotes
             })
           });
           if (!res.ok) throw new Error(`HTTP ${res.status}`);
@@ -2772,32 +2942,37 @@
         }
         if (!targetSt) targetSt = state.students.find((s) => s.id === state.selectedStudentId);
 
-        if (targetSt && Array.isArray(parsed.scores)) {
+        if (targetSt) {
           state.selectedStudentId = targetSt.id;
           let updatedCount = 0;
-          state.skills.forEach((q, i) => {
-            const val = parseScoreValue(parsed.scores[i]);
-            if (!isNaN(val)) {
-              targetSt.scores[q.id] = Math.min(q.max, Math.max(0, val));
-              updatedCount++;
-            }
-          });
+          if (Array.isArray(parsed.scores)) {
+            state.skills.forEach((q, i) => {
+              const val = parseScoreValue(parsed.scores[i]);
+              if (!isNaN(val)) {
+                targetSt.scores[q.id] = Math.min(q.max, Math.max(0, val));
+                updatedCount++;
+              }
+            });
+          }
+          targetSt.subErrors = Array.isArray(parsed.subErrors) ? parsed.subErrors : [];
+          targetSt.overallNote = parsed.overallNote ? String(parsed.overallNote).trim() : "";
           renderAll();
           const stIdx = state.students.indexOf(targetSt);
           const disp = getDisplayName(targetSt, stIdx);
+          const errCount = targetSt.subErrors.length;
           statusEl.textContent = matchedByName
-            ? `تمت المطابقة مع «${disp}» وتحديث ${updatedCount} درجات ✓`
-            : `تم تحديث ${updatedCount} درجات للطالبة المحددة «${disp}» (راجعي الاسم يدوياً) ✓`;
-          showToast("تم استخراج العلامات من البوكس بنجاح ✓");
+            ? `تم تحليل ورقة «${disp}»: ${updatedCount} درجات و${errCount} ملاحظات على الفرعيات ✓`
+            : `تم التحليل للطالبة المحددة «${disp}»: ${updatedCount} درجات و${errCount} ملاحظات على الفرعيات (راجعي الاسم) ✓`;
+          showToast("تم تحليل الورقة كاملة ورصد الفرعيات بنجاح ✓");
         } else {
-          statusEl.textContent = "تعذّرت المطابقة التلقائية، يمكنكِ اختيار الطالبة وتعديل الدرجات يدوياً.";
+          statusEl.textContent = "تعذّرت المطابقة التلقائية، اختاري الطالبة أولاً ثم أعيدي التحليل.";
         }
       } catch (err) {
-        statusEl.textContent = `تعذّر الاستخراج: ${err.message || "تحققي من المفتاح أو الاتصال."}`;
+        statusEl.textContent = `تعذّر التحليل: ${err.message || "تحققي من المفتاح أو الاتصال."}`;
         showToast("تعذّر الاتصال بخدمة AI");
       } finally {
         btn.disabled = false;
-        btnLabel.textContent = "استخراج العلامات بالذكاء الاصطناعي (AI)";
+        btnLabel.textContent = "تحليل الورقة كاملة وكشف أخطاء الفرعيات (AI)";
       }
     });
 
@@ -3107,7 +3282,7 @@ function doPost(e) {
         "أعيدي النتيجة بصيغة JSON فقط بدون أي نص إضافي بهذا الشكل: " +
         "{\\"examTitle\\": \\"...\\", \\"answerNotes\\": \\"ملخص مختصر لمفتاح الإجابة إن ظهر\\", \\"skills\\": [{\\"label\\": \\"س1\\", \\"skill\\": \\"اسم المهارة\\", \\"domain\\": \\"نحو أو إملاء أو ضبط وشكل أو صرف أو قراءة أو شامل\\", \\"max\\": 5}]}";
       const parts = [{ text: prompt }];
-      images.slice(0, 4).forEach(function(img) {
+      images.slice(0, 6).forEach(function(img) {
         if (img && img.data) {
           parts.push({ inlineData: { mimeType: img.mimeType || "image/jpeg", data: img.data } });
         }
@@ -3146,18 +3321,28 @@ function doPost(e) {
       return jsonOutput_({ ok: true, updatedRow: targetRow });
     }
 
-    if (payload.action === "ocrScoreBox") {
-      if (!payload.imageBase64) throw new Error("لم تُرفق صورة ورقة الامتحان.");
+    if (payload.action === "ocrScoreBox" || payload.action === "analyzeFullPaper") {
+      const studentImages = Array.isArray(payload.studentImages) && payload.studentImages.length
+        ? payload.studentImages.slice(0, 4)
+        : (payload.imageBase64 ? [{ mimeType: payload.mimeType || "image/jpeg", data: payload.imageBase64 }] : []);
+      if (!studentImages.length) throw new Error("لم تُرفق صور ورقة الطالبة.");
       const extraCtx = payload.examNotes ? (" ملاحظات/مفتاح الإجابة: " + payload.examNotes + ".") : "";
-      const prompt = "اقرئي اسم الطالبة وعلامات الأسئلة من ورقة الامتحان المرفقة" +
-        (payload.hasOriginal ? " (تم إرفاق صورة الامتحان الأصلي أولاً للمقارنة، ثم ورقة الطالبة ثانياً)" : "") +
-        ". الأسئلة هي: " + (payload.qLabels || "") + "." + extraCtx +
-        " أعيدي النتيجة بصيغة JSON فقط: {\\"studentName\\": \\"...\\", \\"scores\\": [number, ...]}";
+      const origImgs = Array.isArray(payload.originalImages) && payload.originalImages.length
+        ? payload.originalImages.slice(0, 3)
+        : (payload.originalBase64 ? [{ mimeType: payload.originalMime || "image/jpeg", data: payload.originalBase64 }] : []);
+      const prompt = "أنتِ معلمة لغة عربية خبيرة. افحصي ورقة امتحان الطالبة كاملة مع جميع الأسئلة الفرعية (أ، ب، ج، 1، 2...)" +
+        (origImgs.length ? " (تم إرفاق " + origImgs.length + " صفحة من الامتحان الأصلي/نموذج الإجابة أولاً للمقارنة، ثم " + studentImages.length + " صفحة من حل الطالبة بعدها)" : "") +
+        ". الأسئلة والمهارات هي: " + (payload.qLabels || "") + "." + extraCtx +
+        " اقرئي اسم الطالبة، وقدّري درجة كل سؤال رئيسي بناءً على الحل الكامل والفرعيات (أو من البوكس إن وُجد مع مطابقته بالفرعيات)، ورصدي كل خطأ دقيق في الأسئلة الفرعية. " +
+        "أعيدي النتيجة بصيغة JSON فقط بدون أي نص إضافي بهذا الشكل: " +
+        "{\\"studentName\\": \\"...\\", \\"scores\\": [number, ...], \\"subErrors\\": [{\\"question\\": \\"س1\\", \\"part\\": \\"فرع أ أو ب\\", \\"skill\\": \\"اسم المهارة\\", \\"issue\\": \\"وصف دقيق للخطأ\\", \\"deducted\\": 1}], \\"overallNote\\": \\"ملخص تشخيصي مختصر لنقاط القوة والضعف في ورقة الطالبة\\"}";
       const parts = [{ text: prompt }];
-      if (payload.originalBase64) {
-        parts.push({ inlineData: { mimeType: payload.originalMime || "image/jpeg", data: payload.originalBase64 } });
-      }
-      parts.push({ inlineData: { mimeType: payload.mimeType || "image/jpeg", data: payload.imageBase64 } });
+      origImgs.forEach(function(im) {
+        if (im && im.data) parts.push({ inlineData: { mimeType: im.mimeType || "image/jpeg", data: im.data } });
+      });
+      studentImages.forEach(function(im) {
+        if (im && im.data) parts.push({ inlineData: { mimeType: im.mimeType || "image/jpeg", data: im.data } });
+      });
       const result = callGeminiParts_(parts);
       return jsonOutput_({ ok: true, result: result });
     }
@@ -3349,24 +3534,49 @@ function callGeminiParts_(parts) {
     });
     document.getElementById("ws-skill-select").addEventListener("change", updateAttemptSuggestion);
 
-    document.getElementById("ws-image-upload").addEventListener("change", (e) => {
+    async function handleWorksheetFileUpload(e) {
       const file = e.target.files && e.target.files[0];
       if (!file) return;
-      const reader = new FileReader();
-      reader.onload = async (ev) => {
-        const compressed = await compressImageDataUrl(ev.target.result, 1600, 0.82);
-        state.wsImageDataUrl = compressed;
-        document.getElementById("ws-preview-img").src = state.wsImageDataUrl;
-        document.getElementById("ws-preview-wrap").classList.remove("hidden");
-        document.getElementById("ws-analyze-status").textContent = "الصورة جاهزة للتحليل ✓";
-      };
-      reader.readAsDataURL(file);
-    });
+      const isPdf = file.type === "application/pdf" || /\.pdf$/i.test(file.name || "");
+      const statusEl = document.getElementById("ws-analyze-status");
+      if (isPdf) statusEl.textContent = "جارٍ تجهيز ملف PDF للتحليل...";
+      const pages = await fileToExamPages(file, { maxPages: 1, maxDim: 1600, quality: 0.82 });
+      const first = pages[0];
+      if (!first) {
+        statusEl.textContent = "تعذّرت قراءة الملف، جرّبي ملفاً آخر.";
+        return;
+      }
+      state.wsImageDataUrl = first.dataUrl;
+      const previewImg = document.getElementById("ws-preview-img");
+      const pdfCard = document.getElementById("ws-preview-pdf-card");
+      const pdfName = document.getElementById("ws-preview-pdf-name");
+      if (isPdfDataUrl(first.dataUrl)) {
+        previewImg.classList.add("hidden");
+        pdfCard.classList.remove("hidden");
+        pdfCard.classList.add("flex");
+        pdfName.textContent = file.name;
+      } else {
+        pdfCard.classList.add("hidden");
+        pdfCard.classList.remove("flex");
+        previewImg.src = first.dataUrl;
+        previewImg.classList.remove("hidden");
+      }
+      document.getElementById("ws-preview-wrap").classList.remove("hidden");
+      statusEl.textContent = isPdf ? "ملف PDF جاهز للتحليل ✓" : "الصورة جاهزة للتحليل ✓";
+      refreshIcons();
+      e.target.value = "";
+    }
+    document.getElementById("ws-image-upload").addEventListener("change", handleWorksheetFileUpload);
+    document.getElementById("ws-camera-upload").addEventListener("change", handleWorksheetFileUpload);
 
     document.getElementById("ws-remove-img-btn").addEventListener("click", () => {
       state.wsImageDataUrl = "";
       document.getElementById("ws-image-upload").value = "";
+      document.getElementById("ws-camera-upload").value = "";
       document.getElementById("ws-preview-img").src = "";
+      document.getElementById("ws-preview-img").classList.remove("hidden");
+      document.getElementById("ws-preview-pdf-card").classList.add("hidden");
+      document.getElementById("ws-preview-pdf-card").classList.remove("flex");
       document.getElementById("ws-preview-wrap").classList.add("hidden");
       document.getElementById("ws-analyze-status").textContent = "";
     });

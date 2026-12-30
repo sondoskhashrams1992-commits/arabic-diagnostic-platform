@@ -149,7 +149,7 @@ function doPost(e) {
         "أعيدي النتيجة بصيغة JSON فقط بدون أي نص إضافي بهذا الشكل: " +
         "{\"examTitle\": \"...\", \"answerNotes\": \"ملخص مختصر لمفتاح الإجابة إن ظهر\", \"skills\": [{\"label\": \"س1\", \"skill\": \"اسم المهارة\", \"domain\": \"نحو أو إملاء أو ضبط وشكل أو صرف أو قراءة أو شامل\", \"max\": 5}]}";
       const parts = [{ text: prompt }];
-      images.slice(0, 4).forEach(function(img) {
+      images.slice(0, 6).forEach(function(img) {
         if (img && img.data) {
           parts.push({ inlineData: { mimeType: img.mimeType || "image/jpeg", data: img.data } });
         }
@@ -188,18 +188,28 @@ function doPost(e) {
       return jsonOutput_({ ok: true, updatedRow: targetRow });
     }
 
-    if (payload.action === "ocrScoreBox") {
-      if (!payload.imageBase64) throw new Error("لم تُرفق صورة ورقة الامتحان.");
+    if (payload.action === "ocrScoreBox" || payload.action === "analyzeFullPaper") {
+      const studentImages = Array.isArray(payload.studentImages) && payload.studentImages.length
+        ? payload.studentImages.slice(0, 4)
+        : (payload.imageBase64 ? [{ mimeType: payload.mimeType || "image/jpeg", data: payload.imageBase64 }] : []);
+      if (!studentImages.length) throw new Error("لم تُرفق صور ورقة الطالبة.");
       const extraCtx = payload.examNotes ? (" ملاحظات/مفتاح الإجابة: " + payload.examNotes + ".") : "";
-      const prompt = "اقرئي اسم الطالبة وعلامات الأسئلة من ورقة الامتحان المرفقة" +
-        (payload.hasOriginal ? " (تم إرفاق صورة الامتحان الأصلي أولاً للمقارنة، ثم ورقة الطالبة ثانياً)" : "") +
-        ". الأسئلة هي: " + (payload.qLabels || "") + "." + extraCtx +
-        " أعيدي النتيجة بصيغة JSON فقط: {\"studentName\": \"...\", \"scores\": [number, ...]}";
+      const origImgs = Array.isArray(payload.originalImages) && payload.originalImages.length
+        ? payload.originalImages.slice(0, 3)
+        : (payload.originalBase64 ? [{ mimeType: payload.originalMime || "image/jpeg", data: payload.originalBase64 }] : []);
+      const prompt = "أنتِ معلمة لغة عربية خبيرة. افحصي ورقة امتحان الطالبة كاملة مع جميع الأسئلة الفرعية (أ، ب، ج، 1، 2...)" +
+        (origImgs.length ? " (تم إرفاق " + origImgs.length + " صفحة من الامتحان الأصلي/نموذج الإجابة أولاً للمقارنة، ثم " + studentImages.length + " صفحة من حل الطالبة بعدها)" : "") +
+        ". الأسئلة والمهارات هي: " + (payload.qLabels || "") + "." + extraCtx +
+        " اقرئي اسم الطالبة، وقدّري درجة كل سؤال رئيسي بناءً على الحل الكامل والفرعيات (أو من البوكس إن وُجد مع مطابقته بالفرعيات)، ورصدي كل خطأ دقيق في الأسئلة الفرعية. " +
+        "أعيدي النتيجة بصيغة JSON فقط بدون أي نص إضافي بهذا الشكل: " +
+        "{\"studentName\": \"...\", \"scores\": [number, ...], \"subErrors\": [{\"question\": \"س1\", \"part\": \"فرع أ أو ب\", \"skill\": \"اسم المهارة\", \"issue\": \"وصف دقيق للخطأ\", \"deducted\": 1}], \"overallNote\": \"ملخص تشخيصي مختصر لنقاط القوة والضعف في ورقة الطالبة\"}";
       const parts = [{ text: prompt }];
-      if (payload.originalBase64) {
-        parts.push({ inlineData: { mimeType: payload.originalMime || "image/jpeg", data: payload.originalBase64 } });
-      }
-      parts.push({ inlineData: { mimeType: payload.mimeType || "image/jpeg", data: payload.imageBase64 } });
+      origImgs.forEach(function(im) {
+        if (im && im.data) parts.push({ inlineData: { mimeType: im.mimeType || "image/jpeg", data: im.data } });
+      });
+      studentImages.forEach(function(im) {
+        if (im && im.data) parts.push({ inlineData: { mimeType: im.mimeType || "image/jpeg", data: im.data } });
+      });
       const result = callGeminiParts_(parts);
       return jsonOutput_({ ok: true, result: result });
     }
