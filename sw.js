@@ -1,7 +1,8 @@
-const CACHE_NAME = "arabic-diag-app-v5";
+const CACHE_NAME = "arabic-diag-app-v6";
 const APP_SHELL = [
   "./",
   "./index.html",
+  "./student.html",
   "./manifest.webmanifest",
   "./icon.svg"
 ];

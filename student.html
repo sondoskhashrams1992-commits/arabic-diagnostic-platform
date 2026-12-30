@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0F4C5C" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="بوابة الطالبة" />
+  <title>بوابة الطالبة | تسليم ورقة العمل والتحقق الذكي</title>
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Tajawal:wght@400;500;700;800&display=swap');
+    body {
+      font-family: 'Tajawal', system-ui, -apple-system, sans-serif;
+      background-color: #FAF8F4;
+      color: #1E293B;
+    }
+    .font-amiri { font-family: 'Amiri', Georgia, serif; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .spinner {
+      display: inline-block;
+      width: 1rem;
+      height: 1rem;
+      border: 2px solid currentColor;
+      border-inline-start-color: transparent;
+      border-radius: 9999px;
+      animation: spin 0.7s linear infinite;
+    }
+    #print-area-extra { display: none; }
+    @media print {
+      body { background: #FFFFFF !important; margin: 0 !important; padding: 0 !important; }
+      .no-print { display: none !important; }
+      #print-area-extra { display: block !important; width: 100% !important; }
+      .worksheet-page {
+        border: 2px solid #0F4C5C !important;
+        padding: 20px !important;
+        border-radius: 12px !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Toast -->
+  <div id="toast" role="status" aria-live="polite" class="no-print fixed bottom-5 left-5 z-50 hidden max-w-sm items-center gap-2 rounded-xl bg-[#0F4C5C] px-4 py-3 text-sm font-medium text-white shadow-xl">
+    <span id="toast-msg"></span>
+  </div>
+
+  <!-- Student-Only Header (NO teacher buttons, NO settings, NO roster links) -->
+  <header class="no-print border-b-2 border-[#E8DFC8] bg-gradient-to-l from-[#0F4C5C] to-[#166073] text-white shadow-sm">
+    <div class="mx-auto flex max-w-5xl items-center gap-3 px-4 py-4 sm:px-6">
+      <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-white/15 text-[#F5D77F]">
+        <i data-lucide="graduation-cap" class="h-6 w-6"></i>
+      </div>
+      <div>
+        <h1 class="text-lg font-extrabold sm:text-xl">بوابة الطالبة — التحقق الذكي لورقة العمل ✨</h1>
+        <p class="text-xs text-[#F5D77F]">ارفعي ورقة عملكِ المحلولة (صورة أو PDF) لتحصلي على ملاحظات فورية وتدريب مخصص</p>
+      </div>
+    </div>
+  </header>
+
+  <main class="no-print mx-auto w-full max-w-5xl flex-1 px-4 py-6 sm:px-6 space-y-5">
+
+    <!-- Warning if teacher hasn't linked Apps Script yet -->
+    <div id="not-connected-banner" class="hidden rounded-2xl border border-amber-300 bg-amber-50 p-4 text-xs leading-relaxed text-amber-900">
+      <p class="font-extrabold">هذه البوابة غير مفعّلة بعد</p>
+      <p class="mt-1">يرجى استخدام الرابط الكامل الذي ترسله لكِ معلمتكِ لتتمكني من رفع ورقتكِ وإرسال النتيجة إلى المعلمة مباشرةً.</p>
+    </div>
+
+    <div class="grid gap-6 lg:grid-cols-12">
+      <!-- Upload Form (5 cols) -->
+      <section class="lg:col-span-5 rounded-2xl border border-[#E5D5B0] bg-white p-5 shadow-sm space-y-4">
+        <div class="border-b border-slate-100 pb-3">
+          <h2 class="text-base font-extrabold text-[#0F4C5C]">إرسال ورقة العمل المحلولة</h2>
+          <p class="text-xs text-slate-500">اكتبي اسمكِ أو رمزكِ ثم اختاري المهارة وارفعي صورة واضحة أو ملف PDF</p>
+        </div>
+
+        <div>
+          <label for="st-name-input" class="block text-xs font-bold text-slate-700">اسمكِ الكامل أو رمزكِ</label>
+          <input id="st-name-input" type="text" placeholder="مثال: سارة محمود أو الطالبة 1" class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:border-[#0F4C5C] focus:outline-none" />
+        </div>
+
+        <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <div>
+            <label for="st-skill-select" class="block text-xs font-bold text-slate-700">المهارة / الاختبار</label>
+            <select id="st-skill-select" class="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm focus:border-[#0F4C5C] focus:outline-none">
+              <option value="كل الاختبار">كل الاختبار</option>
+              <option value="الإعراب">الإعراب</option>
+              <option value="الاستخراج">الاستخراج</option>
+              <option value="الضبط">الضبط</option>
+              <option value="الإملاء">الإملاء</option>
+              <option value="الفاعل">الفاعل</option>
+              <option value="المفعول به">المفعول به</option>
+              <option value="الهمزة المتوسطة">الهمزة المتوسطة</option>
+              <option value="كان وأخواتها">كان وأخواتها</option>
+              <option value="النعت">النعت</option>
+            </select>
+          </div>
+          <div>
+            <label for="st-attempt-input" class="block text-xs font-bold text-slate-700">رقم المحاولة</label>
+            <input id="st-attempt-input" type="number" min="1" value="1" class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-[#0F4C5C] focus:outline-none" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1.5">ورقة العمل المحلولة (صورة أو PDF)</label>
+          <div class="flex flex-col items-center justify-center rounded-2xl border-2 border-dashed border-[#C59B27] bg-[#FBF5E6]/50 p-4 text-center">
+            <i data-lucide="file-up" class="h-8 w-8 text-[#0F4C5C]"></i>
+            <p class="mt-2 text-xs text-slate-600">اختاري صورة أو ملف <strong>PDF</strong> أو صوّري الورقة بالكاميرا</p>
+            <div class="mt-3 flex flex-wrap justify-center gap-2">
+              <label class="cursor-pointer rounded-xl bg-[#0F4C5C] px-3.5 py-2 text-xs font-bold text-white hover:bg-[#0B3A46]">
+                <span>اختيار صورة أو PDF</span>
+                <input id="st-file-upload" type="file" accept="image/*,application/pdf,.pdf" class="hidden" />
+              </label>
+              <label class="cursor-pointer rounded-xl border border-[#C59B27] bg-white px-3.5 py-2 text-xs font-bold text-[#8A6914] hover:bg-[#FBF5E6]">
+                <span>تصوير بالكاميرا</span>
+                <input id="st-camera-upload" type="file" accept="image/*" capture="environment" class="hidden" />
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <div id="st-preview-wrap" class="hidden relative rounded-xl border border-slate-200 bg-slate-50 p-2">
+          <img id="st-preview-img" src="" alt="معاينة ورقة العمل" class="max-h-64 w-full rounded-lg object-contain" />
+          <div id="st-preview-pdf-card" class="hidden flex-col items-center justify-center py-6 text-center">
+            <i data-lucide="file-text" class="mb-2 h-10 w-10 text-rose-600"></i>
+            <p class="text-xs font-extrabold text-[#0F4C5C]">ملف PDF جاهز للإرسال</p>
+            <p id="st-preview-pdf-name" class="mt-0.5 text-[11px] text-slate-500"></p>
+          </div>
+          <button type="button" id="st-remove-btn" aria-label="إزالة الملف" class="absolute top-3 left-3 rounded-lg bg-slate-900/70 px-2 py-1 text-xs font-bold text-white hover:bg-rose-700">إزالة ✕</button>
+        </div>
+
+        <button type="button" id="st-submit-btn" class="flex w-full items-center justify-center gap-2 rounded-xl bg-[#0F4C5C] px-4 py-3 text-sm font-extrabold text-white shadow-md transition hover:bg-[#0B3A46] disabled:opacity-60">
+          <i data-lucide="sparkles" class="h-5 w-5 text-[#F5D77F]"></i>
+          <span id="st-submit-label">تحليل ورقة العمل وإرسالها للمعلمة</span>
+        </button>
+        <p id="st-status" role="status" class="text-center text-xs font-bold text-slate-600"></p>
+      </section>
+
+      <!-- Feedback Result (7 cols) -->
+      <section class="lg:col-span-7 rounded-2xl border border-[#E5D5B0] bg-white p-5 shadow-sm flex flex-col justify-between">
+        <div id="st-result-empty" class="flex flex-1 flex-col items-center justify-center py-12 text-center">
+          <div class="flex h-16 w-16 items-center justify-center rounded-2xl bg-[#E8F1F2] text-[#0F4C5C]">
+            <i data-lucide="clipboard-check" class="h-8 w-8"></i>
+          </div>
+          <h3 class="mt-4 text-base font-extrabold text-[#0F4C5C]">بانتظار رفع ورقة عملكِ</h3>
+          <p class="mt-1 max-w-md text-xs leading-relaxed text-slate-500">
+            بعد رفع الصورة أو ملف PDF والضغط على زر التحليل، ستظهر لكِ النتيجة فوراً مع شرح مبسّط لأي خطأ وتدريب علاجي مقترح.
+          </p>
+        </div>
+
+        <div id="st-result-card" class="hidden space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3">
+            <div>
+              <span class="text-xs font-bold text-slate-500">نتيجة التحليل الذكي:</span>
+              <h3 id="res-student" class="text-lg font-extrabold text-[#0F4C5C]"></h3>
+            </div>
+            <div class="flex items-center gap-2">
+              <span id="res-score-badge" class="rounded-xl bg-[#0F4C5C] px-3.5 py-1.5 text-sm font-extrabold text-white"></span>
+              <span id="res-status-badge" class="rounded-xl px-3.5 py-1.5 text-xs font-extrabold"></span>
+            </div>
+          </div>
+
+          <div class="grid gap-3 sm:grid-cols-2">
+            <div class="rounded-xl border border-rose-200 bg-rose-50/70 p-3.5">
+              <h4 class="text-xs font-extrabold text-rose-800">المشاكل والأخطاء المرصودة</h4>
+              <p id="res-errors" class="mt-1.5 text-sm leading-relaxed text-slate-700"></p>
+            </div>
+            <div class="rounded-xl border border-amber-200 bg-amber-50/70 p-3.5">
+              <h4 class="text-xs font-extrabold text-amber-900">فجوات إضافية تحتاج انتباهاً</h4>
+              <p id="res-new-gaps" class="mt-1.5 text-sm leading-relaxed text-slate-700"></p>
+            </div>
+          </div>
+
+          <div class="rounded-xl border border-[#E5D5B0] bg-[#FBF5E6]/60 p-4">
+            <h4 class="text-xs font-extrabold text-[#0F4C5C]">توضيح مبسّط لسبب الخطأ وكيف تتقنين القاعدة</h4>
+            <p id="res-explanation" class="mt-1.5 text-sm leading-relaxed text-slate-800"></p>
+          </div>
+
+          <div class="rounded-xl border-2 border-[#0F4C5C]/20 bg-[#E8F1F2]/50 p-4">
+            <div class="flex items-center justify-between gap-2">
+              <h4 class="text-xs font-extrabold text-[#0F4C5C]">مهمة علاجية فورية مقترحة</h4>
+              <button type="button" id="st-print-btn" class="rounded-lg border border-[#0F4C5C]/20 bg-white px-2.5 py-1 text-xs font-bold text-[#0F4C5C] hover:bg-slate-50">طباعة المهمة</button>
+            </div>
+            <ol id="res-extra-list" class="mt-2 list-decimal list-inside space-y-1.5 text-sm text-slate-800"></ol>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-slate-50 p-3.5">
+            <span class="text-xs font-bold text-slate-700">هل قراءة النظام لإجابتكِ صحيحة؟</span>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" id="confirm-yes" class="rounded-xl bg-emerald-600 px-3.5 py-1.5 text-xs font-bold text-white hover:bg-emerald-700 transition">نعم، القراءة صحيحة ✓</button>
+              <button type="button" id="confirm-no" class="rounded-xl border border-rose-300 bg-white px-3.5 py-1.5 text-xs font-bold text-rose-700 hover:bg-rose-50 transition">لا، أحتاج مراجعة المعلمة</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="no-print border-t border-[#E8DFC8] bg-white/70 py-3 px-4 text-center text-xs text-slate-500">
+    بوابة الطالبة — مِنَصَّة التقويم التشخيصي والتعلّم المكيّف (اللغة العربية) • جميع الحقوق محفوظة © 2026
+  </footer>
+
+  <div id="print-area-extra"></div>
+
+  <script>
+    function escapeHtml(val) {
+      return String(val ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function refreshIcons() {
+      if (window.lucide && typeof window.lucide.createIcons === "function") {
+        window.lucide.createIcons();
+      }
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      document.getElementById("toast-msg").textContent = msg;
+      t.classList.remove("hidden");
+      t.classList.add("flex");
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        t.classList.add("hidden");
+        t.classList.remove("flex");
+      }, 3200);
+    }
+
+    function getScriptUrl() {
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const u = params.get("script") || "";
+        return /^https:\/\/script\.google\.com\//i.test(u) ? u : "";
+      } catch (e) {
+        return "";
+      }
+    }
+
+    function isPdfDataUrl(d) {
+      return typeof d === "string" && d.startsWith("data:application/pdf");
+    }
+
+    function compressImageDataUrl(dataUrl, maxDim = 1600, quality = 0.82) {
+      return new Promise((resolve) => {
+        const img = new Image();
+        img.onload = () => {
+          let { width, height } = img;
+          if (width <= maxDim && height <= maxDim && dataUrl.length < 1_500_000) {
+            resolve(dataUrl);
+            return;
+          }
+          const scale = Math.min(1, maxDim / Math.max(width, height));
+          const canvas = document.createElement("canvas");
+          canvas.width = Math.max(1, Math.round(width * scale));
+          canvas.height = Math.max(1, Math.round(height * scale));
+          const ctx = canvas.getContext("2d");
+          ctx.fillStyle = "#FFFFFF";
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          try { resolve(canvas.toDataURL("image/jpeg", quality)); }
+          catch (e) { resolve(dataUrl); }
+        };
+        img.onerror = () => resolve(dataUrl);
+        img.src = dataUrl;
+      });
+    }
+
+    async function fileToSingleUpload(file) {
+      const isPdf = file.type === "application/pdf" || /\.pdf$/i.test(file.name || "");
+      const readAsDataUrl = () => new Promise((resolve) => {
+        const reader = new FileReader();
+        reader.onload = (ev) => resolve(ev.target.result);
+        reader.onerror = () => resolve(null);
+        reader.readAsDataURL(file);
+      });
+      if (!isPdf) {
+        const raw = await readAsDataUrl();
+        if (!raw) return null;
+        return await compressImageDataUrl(raw, 1600, 0.82);
+      }
+      if (window.pdfjsLib && typeof window.pdfjsLib.getDocument === "function") {
+        try {
+          if (!window.pdfjsLib.GlobalWorkerOptions.workerSrc) {
+            window.pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js";
+          }
+          const buf = await file.arrayBuffer();
+          const pdf = await window.pdfjsLib.getDocument({ data: buf }).promise;
+          const page = await pdf.getPage(1);
+          const vp0 = page.getViewport({ scale: 1 });
+          const scale = Math.min(2, 1600 / Math.max(vp0.width, vp0.height));
+          const viewport = page.getViewport({ scale: Math.max(1, scale) });
+          const canvas = document.createElement("canvas");
+          canvas.width = Math.max(1, Math.round(viewport.width));
+          canvas.height = Math.max(1, Math.round(viewport.height));
+          const ctx = canvas.getContext("2d");
+          ctx.fillStyle = "#FFFFFF";
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+          await page.render({ canvasContext: ctx, viewport }).promise;
+          return canvas.toDataURL("image/jpeg", 0.82);
+        } catch (e) {}
+      }
+      return await readAsDataUrl();
+    }
+
+    const scriptUrl = getScriptUrl();
+    if (!scriptUrl) {
+      document.getElementById("not-connected-banner").classList.remove("hidden");
+    }
+
+    let uploadedDataUrl = "";
+    let lastResult = null;
+
+    async function handleFileSelect(e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const isPdf = file.type === "application/pdf" || /\.pdf$/i.test(file.name || "");
+      const statusEl = document.getElementById("st-status");
+      if (isPdf) statusEl.textContent = "جارٍ تجهيز ملف PDF...";
+      const dataUrl = await fileToSingleUpload(file);
+      if (!dataUrl) {
+        statusEl.textContent = "تعذّرت قراءة الملف، جرّبي ملفاً آخر.";
+        return;
+      }
+      uploadedDataUrl = dataUrl;
+      const img = document.getElementById("st-preview-img");
+      const pdfCard = document.getElementById("st-preview-pdf-card");
+      if (isPdfDataUrl(dataUrl)) {
+        img.classList.add("hidden");
+        pdfCard.classList.remove("hidden");
+        pdfCard.classList.add("flex");
+        document.getElementById("st-preview-pdf-name").textContent = file.name;
+      } else {
+        pdfCard.classList.add("hidden");
+        pdfCard.classList.remove("flex");
+        img.src = dataUrl;
+        img.classList.remove("hidden");
+      }
+      document.getElementById("st-preview-wrap").classList.remove("hidden");
+      statusEl.textContent = isPdf ? "ملف PDF جاهز للإرسال ✓" : "الصورة جاهزة للإرسال ✓";
+      refreshIcons();
+      e.target.value = "";
+    }
+    document.getElementById("st-file-upload").addEventListener("change", handleFileSelect);
+    document.getElementById("st-camera-upload").addEventListener("change", handleFileSelect);
+
+    document.getElementById("st-remove-btn").addEventListener("click", () => {
+      uploadedDataUrl = "";
+      document.getElementById("st-preview-img").src = "";
+      document.getElementById("st-preview-img").classList.remove("hidden");
+      document.getElementById("st-preview-pdf-card").classList.add("hidden");
+      document.getElementById("st-preview-pdf-card").classList.remove("flex");
+      document.getElementById("st-preview-wrap").classList.add("hidden");
+      document.getElementById("st-status").textContent = "";
+    });
+
+    document.getElementById("st-submit-btn").addEventListener("click", async () => {
+      const statusEl = document.getElementById("st-status");
+      const studentName = document.getElementById("st-name-input").value.trim();
+      const skill = document.getElementById("st-skill-select").value;
+      const attempt = Math.max(1, Number(document.getElementById("st-attempt-input").value) || 1);
+
+      if (!scriptUrl) {
+        showToast("اطلبي من معلمتكِ رابط بوابة الطالبة المفعّل.");
+        return;
+      }
+      if (!studentName) {
+        showToast("اكتبي اسمكِ أو رمزكِ أولاً");
+        document.getElementById("st-name-input").focus();
+        return;
+      }
+      if (!uploadedDataUrl) {
+        showToast("ارفعي صورة أو ملف PDF لورقة عملكِ أولاً");
+        return;
+      }
+
+      const btn = document.getElementById("st-submit-btn");
+      const label = document.getElementById("st-submit-label");
+      btn.disabled = true;
+      label.innerHTML = `<span class="spinner"></span> جارٍ التحليل وإرسال الورقة...`;
+      statusEl.textContent = "يرجى الانتظار لحظات أثناء قراءة إجابتكِ...";
+
+      const logId = "log_" + Date.now() + "_" + Math.floor(Math.random() * 1000);
+      const base64Data = uploadedDataUrl.split(",")[1];
+      const mimeType = uploadedDataUrl.split(";")[0].split(":")[1] || "image/jpeg";
+
+      try {
+        const res = await fetch(scriptUrl, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            action: "analyzeAndLog",
+            logId,
+            studentCode: studentName,
+            studentName,
+            skill,
+            attempt,
+            imageBase64: base64Data,
+            mimeType
+          })
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        if (!data || !data.ok || !data.analysis) throw new Error(data?.error || "تعذّر تحليل الورقة");
+
+        const a = data.analysis;
+        lastResult = {
+          logId: data.logId || logId,
+          studentName,
+          skill,
+          attempt,
+          score: Math.min(100, Math.max(0, Number(a.score) || 0)),
+          status: a.status || ((Number(a.score) || 0) >= 80 ? "مُتقنة" : "بحاجة لتدريب إضافي"),
+          detectedErrors: a.detectedErrors || "لم تُرصد أخطاء جوهرية.",
+          newGaps: a.newGaps || "لا توجد فجوات إضافية.",
+          explanation: a.explanation || "أحسنتِ المحاولة! استمري على هذا المستوى.",
+          extraTasks: Array.isArray(a.extraTasks) && a.extraTasks.length ? a.extraTasks : ["أحسنتِ! أنتِ جاهزة للانتقال للمهارة التالية."]
+        };
+
+        document.getElementById("st-result-empty").classList.add("hidden");
+        document.getElementById("st-result-card").classList.remove("hidden");
+        document.getElementById("res-student").textContent = `${lastResult.studentName} — ${lastResult.skill} (المحاولة ${lastResult.attempt})`;
+        document.getElementById("res-score-badge").textContent = `${lastResult.score}%`;
+        const badge = document.getElementById("res-status-badge");
+        badge.textContent = lastResult.status;
+        badge.className = String(lastResult.status).includes("مُتقنة")
+          ? "rounded-xl bg-emerald-100 px-3.5 py-1.5 text-xs font-extrabold text-emerald-800"
+          : "rounded-xl bg-amber-100 px-3.5 py-1.5 text-xs font-extrabold text-amber-900";
+        document.getElementById("res-errors").textContent = lastResult.detectedErrors;
+        document.getElementById("res-new-gaps").textContent = lastResult.newGaps;
+        document.getElementById("res-explanation").textContent = lastResult.explanation;
+        document.getElementById("res-extra-list").innerHTML = lastResult.extraTasks.map((t) => `<li>${escapeHtml(t)}</li>`).join("");
+
+        document.getElementById("confirm-yes").classList.remove("ring-2", "ring-emerald-300");
+        document.getElementById("confirm-no").classList.remove("ring-2", "ring-rose-300");
+
+        statusEl.textContent = "تم التحليل وإرسال نتيجتكِ إلى معلمتكِ بنجاح ✓";
+        showToast("تم إرسال ورقتكِ بنجاح ✓");
+      } catch (err) {
+        statusEl.textContent = "تعذّر الإرسال حالياً؛ تحققي من الإنترنت وحاولي مجدداً.";
+        showToast("حدث خطأ أثناء الإرسال");
+      } finally {
+        btn.disabled = false;
+        label.textContent = "تحليل ورقة العمل وإرسالها للمعلمة";
+      }
+    });
+
+    async function sendConfirm(val) {
+      if (!lastResult || !scriptUrl) return;
+      document.getElementById("confirm-yes").classList.toggle("ring-2", val === "نعم، القراءة صحيحة");
+      document.getElementById("confirm-yes").classList.toggle("ring-emerald-300", val === "نعم، القراءة صحيحة");
+      document.getElementById("confirm-no").classList.toggle("ring-2", val === "بحاجة لمراجعة المعلمة");
+      document.getElementById("confirm-no").classList.toggle("ring-rose-300", val === "بحاجة لمراجعة المعلمة");
+      showToast(`تم تسجيل ردّكِ: ${val}`);
+      try {
+        await fetch(scriptUrl, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ action: "updateConfirm", logId: lastResult.logId, studentConfirm: val })
+        });
+      } catch (e) {}
+    }
+    document.getElementById("confirm-yes").addEventListener("click", () => sendConfirm("نعم، القراءة صحيحة"));
+    document.getElementById("confirm-no").addEventListener("click", () => sendConfirm("بحاجة لمراجعة المعلمة"));
+
+    document.getElementById("st-print-btn").addEventListener("click", () => {
+      if (!lastResult) return;
+      document.getElementById("print-area-extra").innerHTML = `
+        <div class="worksheet-page">
+          <div class="flex items-center justify-between border-b-2 border-[#0F4C5C] pb-3">
+            <div>
+              <h2 class="font-amiri text-2xl font-bold text-[#0F4C5C]">مهمة علاجية مكيّفة</h2>
+              <p class="text-xs font-bold text-[#C59B27]">المهارة: ${escapeHtml(lastResult.skill)} • المحاولة ${lastResult.attempt}</p>
+            </div>
+            <div class="text-left text-xs text-slate-700">
+              <p><strong>الطالبة:</strong> ${escapeHtml(lastResult.studentName)}</p>
+              <p class="mt-1"><strong>النتيجة:</strong> ${lastResult.score}% (${escapeHtml(lastResult.status)})</p>
+            </div>
+          </div>
+          <div class="mt-4 rounded-xl border border-[#E5D5B0] bg-[#FBF5E6] p-3.5 text-sm">
+            <strong class="text-[#0F4C5C]">ملاحظات التصحيح:</strong>
+            <p class="mt-1 text-slate-800">${escapeHtml(lastResult.explanation || lastResult.detectedErrors)}</p>
+          </div>
+          <div class="mt-5 space-y-4">
+            <h3 class="text-sm font-extrabold text-[#0F4C5C]">التدريبات المطلوبة:</h3>
+            ${lastResult.extraTasks.map((t, i) => `
+              <div class="rounded-xl border border-slate-300 p-3.5">
+                <p class="text-sm font-bold text-slate-800">${i + 1}. ${escapeHtml(t)}</p>
+                <div class="mt-6 border-b border-dashed border-slate-400"></div>
+                <div class="mt-6 border-b border-dashed border-slate-400"></div>
+              </div>
+            `).join("")}
+          </div>
+        </div>
+      `;
+      window.print();
+    });
+
+    refreshIcons();
+  </script>
+</body>
+</html>

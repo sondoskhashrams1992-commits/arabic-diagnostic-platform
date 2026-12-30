@@ -3,10 +3,11 @@
 // 1) افتحي جدول Google Sheet الخاص بكِ ← Extensions (الإضافات) ← Apps Script
 // 2) امسحي أي كود موجود والصقي هذا الكود في Code.gs ثم احفظي (Ctrl+S)
 // 3) أضيفي مفتاح Gemini API مكان الجملة بالأسفل (أو في Project Settings ← Script Properties باسم GEMINI_API_KEY)
-// 4) شغّلي الدالة setupSheets() مرة واحدة (اختياري؛ أو ستُنشأ الأوراق تلقائياً عند أول اتصال)
+// 4) [موصى به لحماية بوابة المعلمة] أضيفي رمزاً سرياً في TEACHER_PIN (أو في Script Properties باسم TEACHER_PIN) حتى لا تستطيع أي طالبة قراءة السجل أو قائمة الصف!
 // 5) اضغطي Deploy ← New deployment ← Web app ← Who has access: Anyone ثم انسخي رابط /exec إلى المنصة
 
 const GEMINI_API_KEY = "ضع_مفتاح_GEMINI_API_هنا";
+const TEACHER_PIN = ""; // اختياري وموصى به: مثال "4829"
 const LIVE_LOG_SHEET = "سجل_المتابعة_الحي";
 const SUMMARY_SHEET = "ملخص_التشخيص";
 const ROSTER_SHEET = "كشف_الطالبات";
@@ -35,6 +36,26 @@ function getApiKey_() {
     return GEMINI_API_KEY.trim();
   }
   throw new Error("لم يتم ضبط مفتاح GEMINI_API_KEY في كود الجسر الذكي (Code.gs).");
+}
+
+function getServerPin_() {
+  const propPin = PropertiesService.getScriptProperties().getProperty("TEACHER_PIN");
+  if (propPin && propPin.trim()) return propPin.trim();
+  return String(TEACHER_PIN || "").trim();
+}
+
+function checkTeacherPin_(provided) {
+  const expected = getServerPin_();
+  if (!expected) return true; // لم يُفعَّل قفل الخادم بعد
+  return String(provided || "").trim() === expected;
+}
+
+function unauthorizedOutput_() {
+  return jsonOutput_({
+    ok: false,
+    error: "unauthorized",
+    message: "هذه العملية مخصّصة للمعلمة فقط. أدخلي رمز المعلمة الصحيح في الإعدادات."
+  });
 }
 
 function getOrCreateSheet_(name, headers) {
@@ -86,11 +107,18 @@ function findRowByLogId_(sheet, logId) {
 function doGet(e) {
   try {
     const action = (e && e.parameter && e.parameter.action) ? String(e.parameter.action) : "logs";
+    const providedPin = (e && e.parameter && e.parameter.pin) ? String(e.parameter.pin) : "";
+    // جميع عمليات القراءة مخصّصة للمعلمة فقط
+    if (!checkTeacherPin_(providedPin)) {
+      return unauthorizedOutput_();
+    }
+
     const ss = SpreadsheetApp.getActiveSpreadsheet();
 
     if (action === "ping") {
       return jsonOutput_({
         ok: true,
+        pinProtected: Boolean(getServerPin_()),
         spreadsheetName: ss.getName(),
         spreadsheetUrl: ss.getUrl(),
         sheets: ss.getSheets().map(function(s) { return s.getName(); })
@@ -141,6 +169,13 @@ function doPost(e) {
       throw new Error("لم يتم استلام محتوى الطلب.");
     }
     const payload = JSON.parse(e.postData.contents);
+    const teacherPin = payload.teacherPin || "";
+
+    // الإجراءات المخصّصة للمعلمة فقط
+    const teacherOnlyActions = ["extractExam", "syncSummary", "updateTeacherReview", "ocrScoreBox", "analyzeFullPaper"];
+    if (teacherOnlyActions.indexOf(payload.action) !== -1 && !checkTeacherPin_(teacherPin)) {
+      return unauthorizedOutput_();
+    }
 
     if (payload.action === "extractExam") {
       const images = Array.isArray(payload.images) ? payload.images : [];
@@ -176,9 +211,11 @@ function doPost(e) {
 
     if (payload.action === "updateConfirm") {
       const targetRow = findRowByLogId_(sheet, payload.logId);
-      const rowIndex = targetRow > 0 ? targetRow : (sheet.getLastRow() >= 2 ? sheet.getLastRow() : -1);
-      if (rowIndex > 0) sheet.getRange(rowIndex, 11).setValue(String(payload.studentConfirm || "نعم، القراءة صحيحة"));
-      return jsonOutput_({ ok: true, updatedRow: rowIndex });
+      if (targetRow > 0) {
+        sheet.getRange(targetRow, 11).setValue(String(payload.studentConfirm || "نعم، القراءة صحيحة"));
+        return jsonOutput_({ ok: true, updatedRow: targetRow });
+      }
+      return jsonOutput_({ ok: false, error: "لم يتم العثور على السجل المطلوب." });
     }
 
     if (payload.action === "updateTeacherReview") {
@@ -214,6 +251,7 @@ function doPost(e) {
       return jsonOutput_({ ok: true, result: result });
     }
 
+    // إجراء الطالبة المسموح: تسليم ورقة العمل المحلولة وتسجيلها فقط (لا يكشف بيانات بقية الطالبات)
     let analysis = payload.analysis || null;
     if (payload.action === "analyzeAndLog" && payload.imageBase64) {
       const ctx = payload.examNotes ? (" مرجع الامتحان/مفتاح الإجابة: " + payload.examNotes + ".") : "";
