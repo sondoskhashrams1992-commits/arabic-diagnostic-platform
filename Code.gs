@@ -1,16 +1,18 @@
-// كود الجسر الذكي لجدول: سجل المتابعة الحي — المُشخِّص التربوي الذكي
-// خطوات الإعداد (مرة واحدة):
-// 1) افتحي Google Sheet ← الإضافات (Extensions) ← Apps Script
-// 2) الصقي هذا الكود في Code.gs، ثم احفظي المشروع
-// 3) أضيفي مفتاح Gemini API في متغير GEMINI_API_KEY أدناه (أو في Project Settings → Script Properties باسم GEMINI_API_KEY)
-// 4) شغّلي الدالة setupSheet() مرة واحدة لإنشاء الورقة والعناوين تلقائياً
-// 5) اضغطي Deploy ← New deployment ← Web app ← Who has access: Anyone ثم انسخي رابط /exec إلى إعدادات المنصة
+// كود الجسر الذكي لربط منصة التقويم التشخيصي بجدول Google Sheet الخاص بكِ
+// خطوات الإعداد (مرة واحدة فقط):
+// 1) افتحي جدول Google Sheet الخاص بكِ ← Extensions (الإضافات) ← Apps Script
+// 2) امسحي أي كود موجود والصقي هذا الكود في Code.gs ثم احفظي (Ctrl+S)
+// 3) أضيفي مفتاح Gemini API مكان الجملة بالأسفل (أو في Project Settings ← Script Properties باسم GEMINI_API_KEY)
+// 4) شغّلي الدالة setupSheets() مرة واحدة (اختياري؛ أو ستُنشأ الأوراق تلقائياً عند أول اتصال)
+// 5) اضغطي Deploy ← New deployment ← Web app ← Who has access: Anyone ثم انسخي رابط /exec إلى المنصة
 
 const GEMINI_API_KEY = "ضع_مفتاح_GEMINI_API_هنا";
-const SHEET_NAME = "سجل_المتابعة_الحي";
+const LIVE_LOG_SHEET = "سجل_المتابعة_الحي";
+const SUMMARY_SHEET = "ملخص_التشخيص";
+const ROSTER_SHEET = "كشف_الطالبات";
 const GEMINI_MODEL = "gemini-2.5-flash";
 
-const HEADERS = [
+const LOG_HEADERS = [
   "التاريخ والوقت",
   "رمز الطالبة",
   "اسم الطالبة",
@@ -35,25 +37,34 @@ function getApiKey_() {
   throw new Error("لم يتم ضبط مفتاح GEMINI_API_KEY في كود الجسر الذكي (Code.gs).");
 }
 
-function getOrCreateSheet_() {
+function getOrCreateSheet_(name, headers) {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
-  let sheet = ss.getSheetByName(SHEET_NAME);
+  let sheet = ss.getSheetByName(name);
   if (!sheet) {
-    sheet = ss.insertSheet(SHEET_NAME);
-    sheet.appendRow(HEADERS);
+    sheet = ss.insertSheet(name);
+    if (headers && headers.length) {
+      sheet.appendRow(headers);
+      styleHeaderRow_(sheet, headers.length);
+    }
     sheet.setRightToLeft(true);
-    const headerRange = sheet.getRange(1, 1, 1, HEADERS.length);
-    headerRange.setFontWeight("bold");
-    headerRange.setBackground("#0F4C5C");
-    headerRange.setFontColor("#FFFFFF");
-    sheet.setFrozenRows(1);
   }
   return sheet;
 }
 
+function styleHeaderRow_(sheet, colCount) {
+  const hr = sheet.getRange(1, 1, 1, colCount);
+  hr.setFontWeight("bold").setBackground("#0F4C5C").setFontColor("#FFFFFF");
+  sheet.setFrozenRows(1);
+}
+
+function setupSheets() {
+  getOrCreateSheet_(LIVE_LOG_SHEET, LOG_HEADERS);
+  getOrCreateSheet_(SUMMARY_SHEET, ["الرمز", "اسم الطالبة", "العلامة الكلية", "المهارات المتقنة", "موضع الخلل الدقيق", "نوع الفجوة", "الخطة العلاجية", "حالة المتابعة"]);
+  Logger.log("تم تجهيز أوراق العمل بنجاح!");
+}
+
 function setupSheet() {
-  const sheet = getOrCreateSheet_();
-  Logger.log("تم تجهيز الورقة بنجاح: " + sheet.getName());
+  setupSheets();
 }
 
 function jsonOutput_(obj) {
@@ -65,22 +76,37 @@ function findRowByLogId_(sheet, logId) {
   if (!logId) return -1;
   const lastRow = sheet.getLastRow();
   if (lastRow < 2) return -1;
-  const idCol = sheet.getRange(2, 13, lastRow - 1, 1).getValues();
-  for (let i = 0; i < idCol.length; i++) {
-    if (String(idCol[i][0]).trim() === String(logId).trim()) {
-      return i + 2;
-    }
+  const ids = sheet.getRange(2, 13, lastRow - 1, 1).getValues();
+  for (let i = 0; i < ids.length; i++) {
+    if (String(ids[i][0]).trim() === String(logId).trim()) return i + 2;
   }
   return -1;
 }
 
 function doGet(e) {
   try {
-    const sheet = getOrCreateSheet_();
-    const values = sheet.getDataRange().getValues();
-    if (values.length <= 1) {
-      return jsonOutput_({ ok: true, rows: [] });
+    const action = (e && e.parameter && e.parameter.action) ? String(e.parameter.action) : "logs";
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+
+    if (action === "ping") {
+      return jsonOutput_({
+        ok: true,
+        spreadsheetName: ss.getName(),
+        spreadsheetUrl: ss.getUrl(),
+        sheets: ss.getSheets().map(function(s) { return s.getName(); })
+      });
     }
+
+    if (action === "roster") {
+      const sheet = ss.getSheetByName(ROSTER_SHEET) || ss.getSheets()[0];
+      if (!sheet) return jsonOutput_({ ok: true, rows: [], sheetName: "" });
+      const values = sheet.getDataRange().getValues();
+      return jsonOutput_({ ok: true, sheetName: sheet.getName(), rows: values });
+    }
+
+    const sheet = getOrCreateSheet_(LIVE_LOG_SHEET, LOG_HEADERS);
+    const values = sheet.getDataRange().getValues();
+    if (values.length <= 1) return jsonOutput_({ ok: true, rows: [] });
     values.shift();
     const rows = values
       .filter(function(r) { return r[1] || r[2]; })
@@ -115,43 +141,79 @@ function doPost(e) {
       throw new Error("لم يتم استلام محتوى الطلب.");
     }
     const payload = JSON.parse(e.postData.contents);
-    const sheet = getOrCreateSheet_();
+
+    if (payload.action === "extractExam") {
+      const images = Array.isArray(payload.images) ? payload.images : [];
+      if (!images.length) throw new Error("لم تُرفق صور الامتحان الأصلي.");
+      const prompt = "أنتِ معلمة لغة عربية خبيرة. اقرئي صور الامتحان الأصلي أو نموذج الإجابة المرفقة واستخرجي عنوان الاختبار (إن وجد)، وجميع الأسئلة والمهارات اللغوية التي يقيسها كل سؤال وعلامته العظمى، ومختصراً لنموذج الإجابة. " +
+        "أعيدي النتيجة بصيغة JSON فقط بدون أي نص إضافي بهذا الشكل: " +
+        "{\"examTitle\": \"...\", \"answerNotes\": \"ملخص مختصر لمفتاح الإجابة إن ظهر\", \"skills\": [{\"label\": \"س1\", \"skill\": \"اسم المهارة\", \"domain\": \"نحو أو إملاء أو ضبط وشكل أو صرف أو قراءة أو شامل\", \"max\": 5}]}";
+      const parts = [{ text: prompt }];
+      images.slice(0, 4).forEach(function(img) {
+        if (img && img.data) {
+          parts.push({ inlineData: { mimeType: img.mimeType || "image/jpeg", data: img.data } });
+        }
+      });
+      const result = callGeminiParts_(parts);
+      return jsonOutput_({ ok: true, result: result });
+    }
+
+    if (payload.action === "syncSummary") {
+      const headers = Array.isArray(payload.headers) ? payload.headers : [];
+      const rows = Array.isArray(payload.rows) ? payload.rows : [];
+      if (!headers.length) throw new Error("بيانات الملخص غير مكتملة.");
+      const sheet = getOrCreateSheet_(SUMMARY_SHEET, headers);
+      sheet.clear();
+      sheet.setRightToLeft(true);
+      const table = [headers].concat(rows);
+      sheet.getRange(1, 1, table.length, headers.length).setValues(table);
+      styleHeaderRow_(sheet, headers.length);
+      sheet.autoResizeColumns(1, headers.length);
+      return jsonOutput_({ ok: true, count: rows.length, sheetName: SUMMARY_SHEET });
+    }
+
+    const sheet = getOrCreateSheet_(LIVE_LOG_SHEET, LOG_HEADERS);
 
     if (payload.action === "updateConfirm") {
       const targetRow = findRowByLogId_(sheet, payload.logId);
       const rowIndex = targetRow > 0 ? targetRow : (sheet.getLastRow() >= 2 ? sheet.getLastRow() : -1);
-      if (rowIndex > 0) {
-        sheet.getRange(rowIndex, 11).setValue(String(payload.studentConfirm || "نعم، القراءة صحيحة"));
-      }
+      if (rowIndex > 0) sheet.getRange(rowIndex, 11).setValue(String(payload.studentConfirm || "نعم، القراءة صحيحة"));
       return jsonOutput_({ ok: true, updatedRow: rowIndex });
     }
 
     if (payload.action === "updateTeacherReview") {
       const targetRow = findRowByLogId_(sheet, payload.logId);
-      if (targetRow < 0) {
-        return jsonOutput_({ ok: false, error: "لم يتم العثور على السجل المطلوب في الجدول." });
-      }
+      if (targetRow < 0) return jsonOutput_({ ok: false, error: "لم يتم العثور على السجل المطلوب في الجدول." });
       sheet.getRange(targetRow, 12).setValue(String(payload.teacherReview || "قيد المراجعة"));
       return jsonOutput_({ ok: true, updatedRow: targetRow });
     }
 
     if (payload.action === "ocrScoreBox") {
       if (!payload.imageBase64) throw new Error("لم تُرفق صورة ورقة الامتحان.");
-      const result = callGeminiOcr_(
-        payload.imageBase64,
-        payload.mimeType || "image/jpeg",
-        payload.qLabels || ""
-      );
+      const extraCtx = payload.examNotes ? (" ملاحظات/مفتاح الإجابة: " + payload.examNotes + ".") : "";
+      const prompt = "اقرئي اسم الطالبة وعلامات الأسئلة من ورقة الامتحان المرفقة" +
+        (payload.hasOriginal ? " (تم إرفاق صورة الامتحان الأصلي أولاً للمقارنة، ثم ورقة الطالبة ثانياً)" : "") +
+        ". الأسئلة هي: " + (payload.qLabels || "") + "." + extraCtx +
+        " أعيدي النتيجة بصيغة JSON فقط: {\"studentName\": \"...\", \"scores\": [number, ...]}";
+      const parts = [{ text: prompt }];
+      if (payload.originalBase64) {
+        parts.push({ inlineData: { mimeType: payload.originalMime || "image/jpeg", data: payload.originalBase64 } });
+      }
+      parts.push({ inlineData: { mimeType: payload.mimeType || "image/jpeg", data: payload.imageBase64 } });
+      const result = callGeminiParts_(parts);
       return jsonOutput_({ ok: true, result: result });
     }
 
     let analysis = payload.analysis || null;
     if (payload.action === "analyzeAndLog" && payload.imageBase64) {
-      analysis = callGeminiVision_(
-        payload.imageBase64,
-        payload.mimeType || "image/jpeg",
-        payload.skill || "كل الاختبار"
-      );
+      const ctx = payload.examNotes ? (" مرجع الامتحان/مفتاح الإجابة: " + payload.examNotes + ".") : "";
+      const prompt = "أنتِ معلمة لغة عربية خبيرة. افحصي صورة ورقة العمل المحلولة هذه في مهارة (" + (payload.skill || "كل الاختبار") + ") مع التركيز الدقيق على الإعراب، الاستخراج، الضبط بالحركات، والإملاء." + ctx +
+        " أعيدي النتيجة بصيغة JSON فقط بهذا الهيكل: " +
+        "{\"score\": 85, \"status\": \"مُتقنة أو بحاجة لتدريب إضافي\", \"detectedErrors\": \"وصف واضح ودقيق للأخطاء\", \"explanation\": \"شرح مبسط وودود لسبب الخطأ وكيفية تصويبه\", \"newGaps\": \"أي فجوات أخرى إضافية أو لا توجد فجوات إضافية\", \"extraTasks\": [\"سؤال علاجي قصير 1\", \"سؤال علاجي قصير 2\"]}";
+      analysis = callGeminiParts_([
+        { text: prompt },
+        { inlineData: { mimeType: payload.mimeType || "image/jpeg", data: payload.imageBase64 } }
+      ]);
     }
     if (!analysis) throw new Error("لم يتم استلام بيانات التحليل.");
 
@@ -195,7 +257,7 @@ function doPost(e) {
   }
 }
 
-function callGeminiRequest_(prompt, base64Data, mimeType) {
+function callGeminiParts_(parts) {
   const apiKey = getApiKey_();
   const url = "https://generativelanguage.googleapis.com/v1beta/models/" + GEMINI_MODEL + ":generateContent";
   const resp = UrlFetchApp.fetch(url, {
@@ -203,14 +265,7 @@ function callGeminiRequest_(prompt, base64Data, mimeType) {
     contentType: "application/json",
     headers: { "x-goog-api-key": apiKey },
     muteHttpExceptions: true,
-    payload: JSON.stringify({
-      contents: [{
-        parts: [
-          { text: prompt },
-          { inlineData: { mimeType: mimeType, data: base64Data } }
-        ]
-      }]
-    })
+    payload: JSON.stringify({ contents: [{ parts: parts }] })
   });
   const code = resp.getResponseCode();
   const rawBody = resp.getContentText();
@@ -223,16 +278,4 @@ function callGeminiRequest_(prompt, base64Data, mimeType) {
   const match = cleaned.match(/\{[\s\S]*\}/);
   if (!match) throw new Error("تعذّرت قراءة صيغة JSON من استجابة Gemini.");
   return JSON.parse(match[0]);
-}
-
-function callGeminiVision_(base64Data, mimeType, skill) {
-  const prompt = "أنتِ معلمة لغة عربية خبيرة. افحصي صورة ورقة العمل المحلولة هذه في مهارة (" + skill + ") مع التركيز الدقيق على الإعراب، الاستخراج، الضبط بالحركات، والإملاء. " +
-    "أعيدي النتيجة بصيغة JSON فقط بدون أي نص إضافي بهذا الهيكل: " +
-    "{\"score\": 85, \"status\": \"مُتقنة أو بحاجة لتدريب إضافي\", \"detectedErrors\": \"وصف واضح ودقيق للأخطاء في حل الطالبة\", \"explanation\": \"شرح مبسط وودود لسبب الخطأ وكيفية تصويبه\", \"newGaps\": \"أي فجوات أخرى إضافية ظهرت في الورقة أو لا توجد فجوات إضافية\", \"extraTasks\": [\"سؤال علاجي قصير 1\", \"سؤال علاجي قصير 2\"]}";
-  return callGeminiRequest_(prompt, base64Data, mimeType);
-}
-
-function callGeminiOcr_(base64Data, mimeType, qLabels) {
-  const prompt = "اقرأ اسم الطالبة وعلامات الأسئلة من بوكس العلامات في أعلى ورقة الامتحان. الأسئلة هي: " + qLabels + ". أعد النتيجة بصيغة JSON فقط بهذا الشكل: {\"studentName\": \"...\", \"scores\": [number, ...]}";
-  return callGeminiRequest_(prompt, base64Data, mimeType);
 }

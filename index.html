@@ -177,36 +177,58 @@
   </div>
 
   <!-- Settings / AI Key & Google Sheets Native Modal Dialog -->
-  <dialog id="ai-modal" closedby="any" aria-labelledby="ai-modal-title" class="app-dialog no-print w-[calc(100%-2rem)] max-w-xl">
+  <dialog id="ai-modal" closedby="any" aria-labelledby="ai-modal-title" class="app-dialog no-print w-[calc(100%-2rem)] max-w-2xl">
     <div class="p-6">
       <div class="flex items-center justify-between border-b border-slate-100 pb-3">
-        <h1 id="ai-modal-title" class="text-lg font-extrabold text-[#0F4C5C]">إعدادات الذكاء الاصطناعي والربط مع Google Sheets</h1>
+        <h1 id="ai-modal-title" class="text-lg font-extrabold text-[#0F4C5C]">إعدادات الذكاء الاصطناعي وربط Google Sheet الخاص بكِ</h1>
         <button type="button" id="close-ai-modal" aria-label="إغلاق" class="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700">✕</button>
       </div>
 
       <div class="mt-4 space-y-4 text-sm">
         <div class="rounded-xl border border-[#E5D5B0] bg-[#FBF5E6]/70 p-3.5 text-xs leading-relaxed text-slate-700">
-          <p class="font-bold text-[#0F4C5C]">كيف تعمل الحلقة المغلقة بأمان؟</p>
-          <p class="mt-1">• للاستخدام من جهاز المعلمة مباشرةً: أدخلي <strong>مفتاح Gemini API</strong> أدناه.</p>
-          <p class="mt-0.5">• لمشاركة رابط <strong>بوابة الطالبة</strong> والمزامنة الحية مع Google Sheet دون كشف المفتاح: الصقي <strong>رابط Google Apps Script</strong> بعد إعداده في جدولكِ.</p>
-          <p class="mt-1 text-[11px] text-amber-800">ملاحظة أمنية: يُحفظ المفتاح محلياً في متصفح هذا الجهاز فقط. لا تضعي مفتاحكِ في رابط يُشارك مع الطالبات.</p>
+          <p class="font-bold text-[#0F4C5C]">اختاري طريقة العمل المناسبة لكِ:</p>
+          <p class="mt-1">• <strong>استخدام سريع من جهازكِ فقط:</strong> أدخلي مفتاح <strong>Gemini API</strong> أدناه.</p>
+          <p class="mt-0.5">• <strong>ربط مع Google Sheet الخاص بكِ + بوابة الطالبة:</strong> اربطي جدولكِ برابط Apps Script لتُحفظ الطالبات والدرجات وأوراق العمل مباشرة في جدولكِ دون كشف مفتاحكِ.</p>
         </div>
 
         <div>
           <div class="flex flex-wrap items-center justify-between gap-1">
-            <label for="gemini-key-input" class="block text-xs font-bold text-slate-700">1. مفتاح Gemini API (مجاني من Google AI Studio)</label>
+            <label for="sheets-doc-url-input" class="block text-xs font-bold text-slate-700">1. رابط جدول Google Sheet الخاص بكِ (للوصول السريع إليه)</label>
+            <a id="open-my-sheet-link" href="#" target="_blank" rel="noopener noreferrer" class="hidden text-xs font-bold text-emerald-700 underline hover:text-emerald-900">فتح جدولي الآن ↗</a>
+          </div>
+          <input id="sheets-doc-url-input" type="url" placeholder="https://docs.google.com/spreadsheets/d/.../edit" class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-left text-sm focus:border-[#0F4C5C] focus:outline-none" dir="ltr" />
+          <p class="mt-1 text-[11px] text-slate-500">ضعي هنا رابط أي Google Sheet جديد أو موجود عندكِ على Google Drive.</p>
+        </div>
+
+        <div>
+          <div class="flex flex-wrap items-center justify-between gap-1">
+            <label for="sheets-url-input" class="block text-xs font-bold text-slate-700">2. رابط Google Apps Script (Web App /exec) للمزامنة الحية</label>
+            <span id="sheets-conn-badge" class="hidden rounded-full bg-emerald-100 px-2 py-0.5 text-[11px] font-bold text-emerald-800">مربوط ✓</span>
+          </div>
+          <div class="mt-1 flex flex-wrap sm:flex-nowrap gap-2">
+            <input id="sheets-url-input" type="url" placeholder="https://script.google.com/macros/s/.../exec" class="flex-1 min-w-0 rounded-xl border border-slate-300 px-3 py-2 text-left text-sm focus:border-[#0F4C5C] focus:outline-none" dir="ltr" />
+            <button type="button" id="test-sheets-btn" class="shrink-0 rounded-xl border border-emerald-300 bg-emerald-50 px-3.5 py-2 text-xs font-bold text-emerald-800 hover:bg-emerald-100 disabled:opacity-60">اختبار الاتصال</button>
+          </div>
+          <p id="sheets-test-result" class="mt-1 text-[11px] font-bold text-slate-500"></p>
+        </div>
+
+        <details class="rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs text-slate-700">
+          <summary class="cursor-pointer font-bold text-[#0F4C5C]">خطوات ربط Google Sheet الخاص بكِ (4 خطوات بسيطة)</summary>
+          <ol class="mt-2 list-decimal list-inside space-y-1.5 leading-relaxed">
+            <li>افتحي جدول Google Sheet الخاص بكِ (أو أنشئي جدولاً جديداً في Drive)، ثم من القائمة اختاري <strong>Extensions ← Apps Script</strong>.</li>
+            <li>اضغطي زر <strong>«نسخ كود الجسر الذكي (Code.gs)»</strong> أدناه، امسحي الكود الموجود والصقي الجديد ثم احفظي.</li>
+            <li>أضيفي مفتاح Gemini API داخل الكود مكان <code>ضع_مفتاح_GEMINI_API_هنا</code> (أو في Script Properties باسم <code>GEMINI_API_KEY</code>).</li>
+            <li>اضغطي <strong>Deploy ← New deployment ← Web app</strong> واختاري <strong>Who has access: Anyone</strong>، ثم انسخي رابط <code>/exec</code> والصقيه في الخانة (2) أعلاه واضغطي <strong>اختبار الاتصال</strong>.</li>
+          </ol>
+        </details>
+
+        <div>
+          <div class="flex flex-wrap items-center justify-between gap-1">
+            <label for="gemini-key-input" class="block text-xs font-bold text-slate-700">3. مفتاح Gemini API (اختياري للاستخدام المباشر من جهاز المعلمة)</label>
             <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" class="text-xs font-bold text-[#0F4C5C] underline hover:text-[#C59B27]">استخراج مفتاح مجاني ↗</a>
           </div>
           <input id="gemini-key-input" type="password" autocomplete="off" placeholder="AIzaSy..." autofocus class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-left text-sm focus:border-[#0F4C5C] focus:outline-none" dir="ltr" />
-        </div>
-
-        <div>
-          <div class="flex flex-wrap items-center justify-between gap-1">
-            <label for="sheets-url-input" class="block text-xs font-bold text-slate-700">2. رابط Google Apps Script (Web App URL) للمزامنة الحية</label>
-            <span id="sheets-conn-badge" class="hidden rounded-full bg-emerald-100 px-2 py-0.5 text-[11px] font-bold text-emerald-800">مربوط ✓</span>
-          </div>
-          <input id="sheets-url-input" type="url" placeholder="https://script.google.com/macros/s/.../exec" class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-left text-sm focus:border-[#0F4C5C] focus:outline-none" dir="ltr" />
-          <p class="mt-1 text-[11px] text-slate-500">تأكدي عند نشر Web App من اختيار <strong>Who has access: Anyone</strong>.</p>
+          <p class="mt-1 text-[11px] text-amber-800">يُحفظ المفتاح محلياً في متصفح هذا الجهاز فقط ولا يُشارك مع الطالبات.</p>
         </div>
 
         <div class="flex flex-wrap gap-2 pt-1">
@@ -334,15 +356,68 @@
       </div>
     </section>
 
-    <!-- TAB 1: Setup (Excel + Skill Matrix) -->
+    <!-- TAB 1: Original Exam, Skill Matrix & Excel / Google Sheet Roster -->
     <section id="tab-setup" role="tabpanel" aria-labelledby="tabbtn-setup" class="no-print space-y-6">
+
+      <!-- Sample Data Notice Banner -->
+      <div id="sample-data-banner" class="hidden flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#E5D5B0] bg-[#FBF5E6] px-4 py-3 text-xs text-slate-800">
+        <div class="flex items-center gap-2">
+          <i data-lucide="info" class="h-4 w-4 shrink-0 text-[#C59B27]"></i>
+          <span>أنتِ تشاهدين الآن <strong>مثالاً تجريبياً جاهزاً</strong> لتوضيح شكل المنصة.</span>
+        </div>
+        <button type="button" id="start-own-exam-btn" class="rounded-xl bg-[#0F4C5C] px-3.5 py-1.5 text-xs font-bold text-white hover:bg-[#0B3A46]">ابدئي بامتحانك وصفّك الجديد</button>
+      </div>
+
+      <!-- Original Exam / Answer Key Upload Card -->
+      <div class="rounded-2xl border-2 border-[#0F4C5C]/25 bg-white p-5 shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3">
+          <div>
+            <h2 class="text-base font-extrabold text-[#0F4C5C]">أولاً: ارفعي الامتحان الأصلي (أو نموذج الإجابة)</h2>
+            <p class="text-xs text-slate-500">ارفعي صورة أو أكثر من نسخة الامتحان الأصلي ليستخدمها الذكاء الاصطناعي في استخراج المهارات ومقارنة أوراق الطالبات</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <label class="cursor-pointer rounded-xl bg-[#0F4C5C] px-4 py-2 text-xs font-bold text-white transition hover:bg-[#0B3A46]">
+              <span>+ رفع صور الامتحان الأصلي</span>
+              <input id="original-exam-upload" type="file" accept="image/*" multiple class="hidden" />
+            </label>
+            <button type="button" id="extract-exam-btn" class="flex items-center gap-1.5 rounded-xl border border-[#C59B27] bg-[#FBF5E6] px-3.5 py-2 text-xs font-bold text-[#8A6914] transition hover:bg-[#F5E9C9] disabled:opacity-60">
+              <i data-lucide="sparkles" class="h-4 w-4"></i>
+              <span id="extract-exam-btn-label">استخراج الأسئلة والمهارات تلقائياً (AI)</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="mt-4 grid gap-4 lg:grid-cols-12">
+          <div class="lg:col-span-6 space-y-3">
+            <div>
+              <label for="exam-title-input" class="block text-xs font-bold text-slate-700">عنوان الامتحان / الصف (اختياري)</label>
+              <input id="exam-title-input" type="text" placeholder="مثال: اختبار الشهر الأول — الصف السابع" class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-[#0F4C5C] focus:outline-none" />
+            </div>
+            <div>
+              <label for="original-exam-notes" class="block text-xs font-bold text-slate-700">مفتاح الإجابة أو ملاحظات التصحيح (اختياري)</label>
+              <textarea id="original-exam-notes" rows="3" placeholder="مثال: س1 الفاعل مرفوع بالضمة، س2 استخراج نعت..." class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-xs leading-relaxed focus:border-[#0F4C5C] focus:outline-none"></textarea>
+            </div>
+            <p id="extract-exam-status" role="status" class="text-xs font-bold text-slate-600"></p>
+          </div>
+
+          <div class="lg:col-span-6">
+            <div id="original-exam-empty" class="flex h-full min-h-[140px] flex-col items-center justify-center rounded-2xl border-2 border-dashed border-[#E5D5B0] bg-[#FAF8F4] p-4 text-center text-slate-400">
+              <i data-lucide="file-up" class="mb-2 h-8 w-8 text-[#C59B27]/70"></i>
+              <p class="text-xs font-bold text-slate-600">لم يُرفع الامتحان الأصلي بعد</p>
+              <p class="mt-1 text-[11px]">ارفعيه هنا ثم انتقلي للتبويب 2 لرفع أوراق الطالبات</p>
+            </div>
+            <div id="original-exam-thumbs" class="hidden flex-wrap gap-2.5"></div>
+          </div>
+        </div>
+      </div>
+
       <div class="grid gap-6 lg:grid-cols-2">
         <!-- Skill Distribution Matrix -->
         <div class="rounded-2xl border gold-border bg-white p-5 shadow-sm">
           <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
             <div>
-              <h2 class="text-base font-extrabold text-[#0F4C5C]">جدول توزيع المهارات على الأسئلة</h2>
-              <p class="text-xs text-slate-500">حدّدي كل سؤال والمهارة اللغوية التي يقيسها وعلامته العظمى</p>
+              <h2 class="text-base font-extrabold text-[#0F4C5C]">ثانياً: جدول توزيع المهارات على الأسئلة</h2>
+              <p class="text-xs text-slate-500">يُملأ تلقائياً من الامتحان الأصلي (AI) أو عدّليه يدوياً</p>
             </div>
             <button type="button" id="add-skill-btn" class="flex items-center gap-1 rounded-xl bg-[#0F4C5C] px-3 py-1.5 text-xs font-bold text-white hover:bg-[#0B3A46]">
               <span>+ إضافة سؤال</span>
@@ -365,23 +440,29 @@
           </div>
         </div>
 
-        <!-- Excel Upload & Student Roster -->
+        <!-- Excel / Google Sheet Upload & Student Roster -->
         <div class="rounded-2xl border gold-border bg-white p-5 shadow-sm">
           <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
             <div>
-              <h2 class="text-base font-extrabold text-[#0F4C5C]">قائمة الطالبات (ملف الإكسل)</h2>
-              <p class="text-xs text-slate-500">ارفعي ملف Excel/CSV يحتوي عمود الاسم (والدرجات اختيارياً)، أو أضيفي الطالبات يدوياً</p>
+              <h2 class="text-base font-extrabold text-[#0F4C5C]">ثالثاً: قائمة الطالبات (Excel أو Google Sheet)</h2>
+              <p class="text-xs text-slate-500">ارفعي ملف Excel/CSV من جهازكِ أو اربطي جدول Google Sheet الخاص بكِ</p>
             </div>
-            <div class="flex flex-wrap gap-2">
-              <button type="button" id="download-template-btn" class="rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-xs font-bold text-emerald-800 hover:bg-emerald-100">
+            <div class="flex flex-wrap gap-1.5">
+              <button type="button" id="open-sheets-shortcut-btn" class="rounded-xl border border-emerald-300 bg-emerald-50 px-2.5 py-1.5 text-xs font-bold text-emerald-800 hover:bg-emerald-100">
+                ربط Google Sheet
+              </button>
+              <button type="button" id="pull-roster-btn" class="rounded-xl border border-emerald-200 bg-white px-2.5 py-1.5 text-xs font-bold text-emerald-800 hover:bg-emerald-50 disabled:opacity-60">
+                جلب من الشيت
+              </button>
+              <button type="button" id="download-template-btn" class="rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-100">
                 قالب Excel
               </button>
-              <label class="cursor-pointer rounded-xl border border-[#C59B27] bg-[#FBF5E6] px-3 py-1.5 text-xs font-bold text-[#8A6914] transition hover:bg-[#F5E9C9]">
+              <label class="cursor-pointer rounded-xl border border-[#C59B27] bg-[#FBF5E6] px-2.5 py-1.5 text-xs font-bold text-[#8A6914] transition hover:bg-[#F5E9C9]">
                 <span>رفع Excel / CSV</span>
                 <input id="excel-upload" type="file" accept=".xlsx,.xls,.csv" class="hidden" />
               </label>
-              <button type="button" id="load-sample-btn" class="rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-100">
-                تحميل مثال جاهز
+              <button type="button" id="load-sample-btn" class="rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-100">
+                مثال جاهز
               </button>
             </div>
           </div>
@@ -410,7 +491,25 @@
     </section>
 
     <!-- TAB 2: Exam Paper Images & Score Box Matching -->
-    <section id="tab-papers" role="tabpanel" aria-labelledby="tabbtn-papers" class="no-print hidden space-y-6">
+    <section id="tab-papers" role="tabpanel" aria-labelledby="tabbtn-papers" class="no-print hidden space-y-5">
+      <!-- Original Exam Reference Bar -->
+      <div id="orig-ref-bar" class="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[#E5D5B0] bg-[#FBF5E6]/70 px-4 py-2.5 text-xs">
+        <span id="orig-ref-status" class="font-bold text-slate-700">الامتحان الأصلي غير مرفق بعد — يمكنكِ رفعه من التبويب 1 للمقارنة الدقيقة.</span>
+        <div class="flex flex-wrap gap-2">
+          <button type="button" id="toggle-orig-peek-btn" class="hidden rounded-xl border border-[#0F4C5C]/30 bg-white px-3 py-1.5 text-xs font-bold text-[#0F4C5C] hover:bg-[#E8F1F2]">معاينة الامتحان الأصلي</button>
+          <button type="button" id="goto-orig-upload-btn" class="rounded-xl bg-[#0F4C5C] px-3 py-1.5 text-xs font-bold text-white hover:bg-[#0B3A46]">الانتقال لرفع الامتحان الأصلي</button>
+        </div>
+      </div>
+
+      <div id="orig-peek-panel" class="hidden rounded-2xl border border-[#0F4C5C]/25 bg-white p-4 shadow-sm">
+        <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+          <h3 class="text-xs font-extrabold text-[#0F4C5C]">مرجع الامتحان الأصلي ونموذج الإجابة</h3>
+          <button type="button" id="close-orig-peek-btn" class="rounded-lg px-2 py-0.5 text-xs text-slate-500 hover:bg-slate-100">إخفاء ✕</button>
+        </div>
+        <div id="orig-peek-images" class="mt-3 flex gap-3 overflow-x-auto pb-2"></div>
+        <p id="orig-peek-notes" class="mt-2 text-xs text-slate-600"></p>
+      </div>
+
       <div class="grid gap-6 lg:grid-cols-12">
         <!-- Image Upload & Viewer (7 cols) -->
         <div class="lg:col-span-7 rounded-2xl border gold-border bg-white p-5 shadow-sm">
@@ -710,10 +809,16 @@
             <h2 class="text-base font-extrabold text-[#0F4C5C]">جدول متابعة المعلمة الشامل</h2>
             <p class="text-xs text-slate-500">محدّث تلقائياً مع إمكانية تعديل حالة المتابعة وتصدير ملف الإكسل</p>
           </div>
-          <button type="button" id="export-excel-btn" class="flex items-center gap-2 rounded-xl bg-emerald-700 px-4 py-2 text-xs font-bold text-white hover:bg-emerald-800">
-            <i data-lucide="download" class="h-4 w-4"></i>
-            <span>تصدير التقرير إلى Excel</span>
-          </button>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" id="sync-summary-sheets-btn" class="flex items-center gap-2 rounded-xl border border-emerald-300 bg-emerald-50 px-3.5 py-2 text-xs font-bold text-emerald-800 hover:bg-emerald-100 disabled:opacity-60">
+              <i data-lucide="cloud-upload" class="h-4 w-4"></i>
+              <span>حفظ الملخص في Google Sheet</span>
+            </button>
+            <button type="button" id="export-excel-btn" class="flex items-center gap-2 rounded-xl bg-emerald-700 px-4 py-2 text-xs font-bold text-white hover:bg-emerald-800">
+              <i data-lucide="download" class="h-4 w-4"></i>
+              <span>تصدير التقرير إلى Excel</span>
+            </button>
+          </div>
         </div>
 
         <div class="mt-4 overflow-x-auto">
@@ -1098,12 +1203,29 @@
           students: state.students,
           privacyMode: state.privacyMode,
           selectedStudentId: state.selectedStudentId,
-          liveLogs: state.liveLogs
+          liveLogs: state.liveLogs,
+          examTitle: state.examTitle,
+          originalExamNotes: state.originalExamNotes,
+          originalExamPapers: state.originalExamPapers,
+          isSampleData: state.isSampleData
         }));
       } catch (e) {
+        // Retry without original exam images if storage quota is tight
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({
+            skills: state.skills,
+            students: state.students,
+            privacyMode: state.privacyMode,
+            selectedStudentId: state.selectedStudentId,
+            liveLogs: state.liveLogs,
+            examTitle: state.examTitle,
+            originalExamNotes: state.originalExamNotes,
+            isSampleData: state.isSampleData
+          }));
+        } catch (e2) {}
         if (!storageWarned) {
           storageWarned = true;
-          showToast("تنبيه: تعذّر حفظ التغييرات محلياً (ربما امتلأت مساحة التخزين).");
+          showToast("تنبيه: صور الامتحان الأصلي كبيرة؛ ستبقى متاحة في هذه الجلسة فقط.");
         }
       }
     }
@@ -1120,7 +1242,11 @@
       liveLogs: saved && Array.isArray(saved.liveLogs) ? saved.liveLogs : [],
       studentMode: false,
       wsImageDataUrl: "",
-      activeLogId: null
+      activeLogId: null,
+      examTitle: saved && saved.examTitle ? saved.examTitle : "",
+      originalExamNotes: saved && saved.originalExamNotes ? saved.originalExamNotes : "",
+      originalExamPapers: saved && Array.isArray(saved.originalExamPapers) ? saved.originalExamPapers : [],
+      isSampleData: saved ? Boolean(saved.isSampleData) : true
     };
 
     if (state.students.length > 0 && !state.students.some(s => s.id === state.selectedStudentId)) {
@@ -1154,12 +1280,24 @@
         else localStorage.removeItem("arabic_diag_sheets_url");
       } catch (e) {}
     }
+    function getSheetsDocUrl() {
+      try { return localStorage.getItem("arabic_diag_sheets_doc_url") || ""; }
+      catch (e) { return ""; }
+    }
+    function setSheetsDocUrl(val) {
+      try {
+        if (val) localStorage.setItem("arabic_diag_sheets_doc_url", val);
+        else localStorage.removeItem("arabic_diag_sheets_doc_url");
+      } catch (e) {}
+    }
 
     function updateAiStatusIndicator() {
       const dot = document.getElementById("ai-status-dot");
       const badge = document.getElementById("sheets-conn-badge");
+      const openSheetLink = document.getElementById("open-my-sheet-link");
       const hasKey = Boolean(getGeminiKey());
       const hasSheets = Boolean(getSheetsUrl());
+      const docUrl = getSheetsDocUrl();
       if (dot) {
         if (hasSheets || hasKey) {
           dot.className = "h-2 w-2 rounded-full bg-emerald-500";
@@ -1173,6 +1311,14 @@
       }
       if (badge) {
         badge.classList.toggle("hidden", !hasSheets);
+      }
+      if (openSheetLink) {
+        if (docUrl && /^https:\/\/docs\.google\.com\/spreadsheets\//i.test(docUrl)) {
+          openSheetLink.href = docUrl;
+          openSheetLink.classList.remove("hidden");
+        } else {
+          openSheetLink.classList.add("hidden");
+        }
       }
     }
 
@@ -1263,6 +1409,82 @@
       return groupMap;
     }
 
+    function renderOriginalExamUI() {
+      const banner = document.getElementById("sample-data-banner");
+      if (banner) {
+        banner.classList.toggle("hidden", !state.isSampleData);
+        banner.classList.toggle("flex", state.isSampleData);
+      }
+
+      const titleInp = document.getElementById("exam-title-input");
+      if (titleInp && document.activeElement !== titleInp) titleInp.value = state.examTitle || "";
+      const notesInp = document.getElementById("original-exam-notes");
+      if (notesInp && document.activeElement !== notesInp) notesInp.value = state.originalExamNotes || "";
+
+      const emptyEl = document.getElementById("original-exam-empty");
+      const thumbsEl = document.getElementById("original-exam-thumbs");
+      if (emptyEl && thumbsEl) {
+        if (!state.originalExamPapers.length) {
+          emptyEl.classList.remove("hidden");
+          thumbsEl.classList.add("hidden");
+          thumbsEl.classList.remove("flex");
+          thumbsEl.innerHTML = "";
+        } else {
+          emptyEl.classList.add("hidden");
+          thumbsEl.classList.remove("hidden");
+          thumbsEl.classList.add("flex");
+          thumbsEl.innerHTML = "";
+          state.originalExamPapers.forEach((p, idx) => {
+            const card = document.createElement("div");
+            card.className = "relative rounded-xl border border-[#E5D5B0] bg-[#FAF8F4] p-1.5";
+            card.innerHTML = `
+              <img src="${p.dataUrl}" alt="${escapeHtml(p.name)}" class="h-28 w-24 rounded-lg object-cover" />
+              <p class="mt-1 w-24 truncate text-center text-[10px] font-bold text-slate-600">صفحة ${idx + 1}</p>
+            `;
+            const del = document.createElement("button");
+            del.type = "button";
+            del.className = "absolute -top-1.5 -left-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-rose-600 text-[10px] font-bold text-white shadow hover:bg-rose-700";
+            del.textContent = "×";
+            del.title = "حذف الصفحة";
+            del.addEventListener("click", () => {
+              state.originalExamPapers.splice(idx, 1);
+              saveState();
+              renderOriginalExamUI();
+            });
+            card.appendChild(del);
+            thumbsEl.appendChild(card);
+          });
+        }
+      }
+
+      // Mirror status in Tab 2 reference strip
+      const refStatus = document.getElementById("orig-ref-status");
+      const peekBtn = document.getElementById("toggle-orig-peek-btn");
+      const peekImgs = document.getElementById("orig-peek-images");
+      const peekNotes = document.getElementById("orig-peek-notes");
+      if (refStatus && peekBtn) {
+        const hasOrig = state.originalExamPapers.length > 0 || Boolean(state.originalExamNotes);
+        if (hasOrig) {
+          const titlePart = state.examTitle ? ` «${state.examTitle}»` : "";
+          refStatus.textContent = `✓ الامتحان الأصلي${titlePart} مرفق (${state.originalExamPapers.length} صفحة) — سيُستخدم للمقارنة عند التحليل بالذكاء الاصطناعي.`;
+          peekBtn.classList.remove("hidden");
+        } else {
+          refStatus.textContent = "الامتحان الأصلي غير مرفق بعد — يمكنكِ رفعه من التبويب 1 للمقارنة الدقيقة.";
+          peekBtn.classList.add("hidden");
+          const peekPanel = document.getElementById("orig-peek-panel");
+          if (peekPanel) peekPanel.classList.add("hidden");
+        }
+      }
+      if (peekImgs) {
+        peekImgs.innerHTML = state.originalExamPapers.map((p, i) =>
+          `<div class="shrink-0 text-center"><img src="${p.dataUrl}" alt="${escapeHtml(p.name)}" class="h-56 w-auto rounded-xl border border-slate-200 object-contain shadow-sm" /><span class="mt-1 block text-[10px] text-slate-500">صفحة ${i + 1}</span></div>`
+        ).join("");
+      }
+      if (peekNotes) {
+        peekNotes.textContent = state.originalExamNotes ? `مفتاح الإجابة / ملاحظات: ${state.originalExamNotes}` : "";
+      }
+    }
+
     function renderAll() {
       saveState();
       const privLabel = document.getElementById("privacy-label");
@@ -1270,6 +1492,7 @@
         privLabel.textContent = state.privacyMode ? "وضع الخصوصية (رموز)" : "إظهار الأسماء";
       }
       updateAiStatusIndicator();
+      renderOriginalExamUI();
       renderKPIs();
       renderSkillsTable();
       renderRosterTable();
@@ -1793,20 +2016,32 @@
 
     document.getElementById("reset-demo-btn").addEventListener("click", async () => {
       const { action, extraEl } = await showConfirmDialog({
-        title: "بدء صف جديد؟",
-        message: "سيتم مسح قائمة الطالبات الحالية وصور الأوراق المرفوعة من الشاشة.",
-        extraHtml: `<label class="flex items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-700 cursor-pointer"><input type="checkbox" id="also-clear-logs" class="accent-[#0F4C5C]" /><span>مسح سجل أوراق العمل المحلولة المحلي أيضاً</span></label>`,
+        title: "بدء امتحان وصف جديد؟",
+        message: "سيتم مسح قائمة الطالبات الحالية وصور أوراق الطالبات المرفوعة لتبدئي ببياناتكِ الخاصة.",
+        extraHtml: `<div class="space-y-2">
+          <label class="flex items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-700 cursor-pointer"><input type="checkbox" id="also-clear-orig" checked class="accent-[#0F4C5C]" /><span>مسح الامتحان الأصلي والملاحظات للبدء بامتحان جديد</span></label>
+          <label class="flex items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-700 cursor-pointer"><input type="checkbox" id="also-clear-logs" class="accent-[#0F4C5C]" /><span>مسح سجل أوراق العمل المحلولة المحلي أيضاً</span></label>
+        </div>`,
         buttons: [
           { label: "إلغاء", value: "cancel", autofocus: true, className: "rounded-xl border border-slate-200 px-4 py-2 text-xs font-bold text-slate-600 hover:bg-slate-50" },
-          { label: "نعم، بدء صف جديد", value: "confirm", className: "rounded-xl bg-rose-600 px-4 py-2 text-xs font-bold text-white hover:bg-rose-700" }
+          { label: "نعم، ابدئي من جديد", value: "confirm", className: "rounded-xl bg-rose-600 px-4 py-2 text-xs font-bold text-white hover:bg-rose-700" }
         ]
       });
       if (action !== "confirm") return;
       const clearLogs = extraEl.querySelector("#also-clear-logs")?.checked;
+      const clearOrig = extraEl.querySelector("#also-clear-orig")?.checked;
       state.students = [];
       state.uploadedPapers = [];
       state.activePaperIndex = -1;
       state.selectedStudentId = "";
+      state.isSampleData = false;
+      if (clearOrig) {
+        state.examTitle = "";
+        state.originalExamNotes = "";
+        state.originalExamPapers = [];
+        document.getElementById("exam-title-input").value = "";
+        document.getElementById("original-exam-notes").value = "";
+      }
       if (clearLogs) {
         state.liveLogs = [];
         state.activeLogId = null;
@@ -1815,7 +2050,7 @@
       }
       renderPaperViewer();
       renderAll();
-      showToast("تم مسح القائمة لبدء صف جديد");
+      showToast("تم تفريغ الشاشة — يمكنكِ الآن رفع امتحانكِ الأصلي وقائمة طالباتكِ ✓");
     });
 
     document.getElementById("load-sample-btn").addEventListener("click", async () => {
@@ -1833,6 +2068,7 @@
       state.skills = JSON.parse(JSON.stringify(DEFAULT_SKILLS));
       state.students = JSON.parse(JSON.stringify(SAMPLE_STUDENTS));
       state.selectedStudentId = state.students[0].id;
+      state.isSampleData = true;
       renderAll();
       showToast("تم تحميل بيانات المثال التطبيقي");
     });
@@ -1861,6 +2097,7 @@
       const newSt = { id: `s_${Date.now()}`, name, scores, status: "قيد المتابعة", gapOverride: "" };
       state.students.push(newSt);
       state.selectedStudentId = newSt.id;
+      state.isSampleData = false;
       inp.value = "";
       renderAll();
       showToast(`تمت إضافة ${name}`);
@@ -1961,6 +2198,7 @@
             state.students = imported;
             state.selectedStudentId = imported[0].id;
           }
+          state.isSampleData = false;
           renderAll();
           showToast(`تم استيراد ${imported.length} طالبة من الملف بنجاح ✓`);
         } catch (err) {
@@ -2073,23 +2311,33 @@
 
     // === AI SETTINGS MODAL (Native <dialog>, single clean wiring) ===
     const aiModal = document.getElementById("ai-modal");
-    document.getElementById("open-ai-modal").addEventListener("click", () => {
+    function openSettingsModal() {
       document.getElementById("gemini-key-input").value = getGeminiKey();
       document.getElementById("sheets-url-input").value = getSheetsUrl();
+      document.getElementById("sheets-doc-url-input").value = getSheetsDocUrl();
+      document.getElementById("sheets-test-result").textContent = "";
       updateAiStatusIndicator();
       aiModal.showModal();
-    });
+    }
+    document.getElementById("open-ai-modal").addEventListener("click", openSettingsModal);
+    document.getElementById("open-sheets-shortcut-btn").addEventListener("click", openSettingsModal);
     document.getElementById("close-ai-modal").addEventListener("click", () => {
       aiModal.close();
     });
     document.getElementById("save-ai-key").addEventListener("click", () => {
       const sheetsVal = document.getElementById("sheets-url-input").value.trim();
+      const docVal = document.getElementById("sheets-doc-url-input").value.trim();
       if (sheetsVal && !/^https:\/\/script\.google\.com\//i.test(sheetsVal)) {
         showToast("تأكدي من صحة رابط Google Apps Script (يجب أن يبدأ بـ https://script.google.com/)");
         return;
       }
+      if (docVal && !/^https:\/\/docs\.google\.com\/spreadsheets\//i.test(docVal)) {
+        showToast("تأكدي من صحة رابط Google Sheet (يجب أن يبدأ بـ https://docs.google.com/spreadsheets/)");
+        return;
+      }
       setGeminiKey(document.getElementById("gemini-key-input").value.trim());
       setSheetsUrl(sheetsVal);
+      setSheetsDocUrl(docVal);
       updateAiStatusIndicator();
       aiModal.close();
       showToast("تم حفظ الإعدادات بنجاح ✓");
@@ -2097,7 +2345,7 @@
     document.getElementById("clear-ai-key").addEventListener("click", async () => {
       const { action } = await showConfirmDialog({
         title: "مسح الإعدادات؟",
-        message: "سيتم حذف مفتاح Gemini API ورابط Google Apps Script المحفوظين على هذا الجهاز.",
+        message: "سيتم حذف مفتاح Gemini API ورابط Google Sheet ورابط Apps Script المحفوظين على هذا الجهاز.",
         buttons: [
           { label: "إلغاء", value: "cancel", autofocus: true, className: "rounded-xl border border-slate-200 px-4 py-2 text-xs font-bold text-slate-600 hover:bg-slate-50" },
           { label: "مسح الإعدادات", value: "clear", className: "rounded-xl bg-rose-600 px-4 py-2 text-xs font-bold text-white hover:bg-rose-700" }
@@ -2106,57 +2354,135 @@
       if (action !== "clear") return;
       setGeminiKey("");
       setSheetsUrl("");
+      setSheetsDocUrl("");
       document.getElementById("gemini-key-input").value = "";
       document.getElementById("sheets-url-input").value = "";
+      document.getElementById("sheets-doc-url-input").value = "";
+      document.getElementById("sheets-test-result").textContent = "";
       updateAiStatusIndicator();
       showToast("تم مسح الإعدادات");
     });
 
-    // === AI OCR FOR EXAM PAPER SCORE BOX ===
-    document.getElementById("ai-ocr-btn").addEventListener("click", async () => {
+    // Test Google Apps Script connection
+    document.getElementById("test-sheets-btn").addEventListener("click", async () => {
+      const url = document.getElementById("sheets-url-input").value.trim();
+      const out = document.getElementById("sheets-test-result");
+      const btn = document.getElementById("test-sheets-btn");
+      if (!url || !/^https:\/\/script\.google\.com\//i.test(url)) {
+        out.className = "mt-1 text-[11px] font-bold text-rose-700";
+        out.textContent = "الصقي رابط Web App الذي يبدأ بـ https://script.google.com/ أولاً.";
+        return;
+      }
+      btn.disabled = true;
+      out.className = "mt-1 text-[11px] font-bold text-slate-600";
+      out.textContent = "جارٍ اختبار الاتصال بجدولكِ...";
+      try {
+        const sep = url.includes("?") ? "&" : "?";
+        const res = await fetch(`${url}${sep}action=ping`);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        if (data && data.ok) {
+          setSheetsUrl(url);
+          if (data.spreadsheetUrl && !document.getElementById("sheets-doc-url-input").value.trim()) {
+            document.getElementById("sheets-doc-url-input").value = data.spreadsheetUrl;
+            setSheetsDocUrl(data.spreadsheetUrl);
+          }
+          updateAiStatusIndicator();
+          out.className = "mt-1 text-[11px] font-bold text-emerald-700";
+          out.textContent = data.spreadsheetName
+            ? `✓ تم الاتصال بنجاح بجدول: «${data.spreadsheetName}»`
+            : "✓ تم الاتصال بنجاح بـ Google Sheet!";
+          showToast("تم الاتصال بجدولكِ بنجاح ✓");
+        } else {
+          throw new Error(data?.error || "الرد غير متوقع");
+        }
+      } catch (err) {
+        out.className = "mt-1 text-[11px] font-bold text-rose-700";
+        out.textContent = `تعذّر الاتصال: تأكدي من نشر Web App بصلاحية (Anyone) ولصق أحدث كود Code.gs.`;
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    // === ORIGINAL EXAM / ANSWER KEY HANDLERS ===
+    document.getElementById("start-own-exam-btn").addEventListener("click", () => {
+      document.getElementById("reset-demo-btn").click();
+    });
+    document.getElementById("exam-title-input").addEventListener("input", (e) => {
+      state.examTitle = e.target.value;
+      saveState();
+      renderOriginalExamUI();
+    });
+    document.getElementById("original-exam-notes").addEventListener("input", (e) => {
+      state.originalExamNotes = e.target.value;
+      saveState();
+      renderOriginalExamUI();
+    });
+    document.getElementById("original-exam-upload").addEventListener("change", async (e) => {
+      const files = Array.from(e.target.files || []);
+      if (!files.length) return;
+      for (const file of files) {
+        const rawUrl = await new Promise((resolve) => {
+          const reader = new FileReader();
+          reader.onload = (ev) => resolve(ev.target.result);
+          reader.onerror = () => resolve(null);
+          reader.readAsDataURL(file);
+        });
+        if (rawUrl) {
+          const compressed = await compressImageDataUrl(rawUrl, 1200, 0.72);
+          state.originalExamPapers.push({ name: file.name, dataUrl: compressed });
+        }
+      }
+      state.isSampleData = false;
+      saveState();
+      renderOriginalExamUI();
+      showToast(`تم رفع ${files.length} صفحة من الامتحان الأصلي ✓`);
+      e.target.value = "";
+    });
+
+    document.getElementById("goto-orig-upload-btn").addEventListener("click", () => {
+      activateTab("setup");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+    document.getElementById("toggle-orig-peek-btn").addEventListener("click", () => {
+      document.getElementById("orig-peek-panel").classList.toggle("hidden");
+    });
+    document.getElementById("close-orig-peek-btn").addEventListener("click", () => {
+      document.getElementById("orig-peek-panel").classList.add("hidden");
+    });
+
+    document.getElementById("extract-exam-btn").addEventListener("click", async () => {
+      const statusEl = document.getElementById("extract-exam-status");
+      if (!state.originalExamPapers.length) {
+        showToast("ارفعي صورة الامتحان الأصلي أولاً");
+        return;
+      }
       const apiKey = getGeminiKey();
       const sheetsUrl = getSheetsUrl();
       if (!apiKey && !sheetsUrl) {
-        document.getElementById("gemini-key-input").value = "";
-        document.getElementById("sheets-url-input").value = "";
-        aiModal.showModal();
-        showToast("أدخلي مفتاح Gemini API أو رابط Google Apps Script لتفعيل القراءة الآلية");
+        openSettingsModal();
+        showToast("أدخلي مفتاح Gemini API أو اربطي Google Apps Script أولاً");
         return;
       }
-      if (state.activePaperIndex < 0 || !state.uploadedPapers[state.activePaperIndex]) {
-        showToast("يرجى رفع صورة ورقة الامتحان أولاً");
-        return;
-      }
-      const btn = document.getElementById("ai-ocr-btn");
-      const btnLabel = document.getElementById("ai-ocr-btn-label");
-      const statusEl = document.getElementById("ocr-status");
+      const btn = document.getElementById("extract-exam-btn");
+      const btnLabel = document.getElementById("extract-exam-btn-label");
       btn.disabled = true;
-      btnLabel.innerHTML = `<span class="spinner"></span> جارٍ التحليل...`;
-      statusEl.textContent = "جارٍ ضغط الصورة وقراءة بوكس العلامات...";
+      btnLabel.innerHTML = `<span class="spinner"></span> جارٍ قراءة الامتحان...`;
+      statusEl.textContent = "جارٍ تحليل صفحات الامتحان الأصلي واستخراج الأسئلة والمهارات...";
 
       try {
-        const paper = state.uploadedPapers[state.activePaperIndex];
-        const compressed = await compressImageDataUrl(paper.dataUrl, 1600, 0.84);
-        const base64Data = compressed.split(",")[1];
-        const mimeType = compressed.split(";")[0].split(":")[1] || "image/jpeg";
-        const qLabels = state.skills.map((q) => `${q.label} (${q.skill}, العظمى ${q.max})`).join(", ");
-
+        const imgs = state.originalExamPapers.slice(0, 4).map((p) => ({
+          mimeType: p.dataUrl.split(";")[0].split(":")[1] || "image/jpeg",
+          data: p.dataUrl.split(",")[1]
+        }));
         let parsed = null;
         if (apiKey) {
+          const prompt = `أنتِ معلمة لغة عربية خبيرة. اقرئي صور الامتحان الأصلي أو نموذج الإجابة المرفقة واستخرجي عنوان الاختبار (إن وجد)، وجميع الأسئلة والمهارات اللغوية التي يقيسها كل سؤال وعلامته العظمى، ومختصراً لنموذج الإجابة. أعيدي النتيجة بصيغة JSON فقط بدون أي نص إضافي بهذا الشكل: {"examTitle": "...", "answerNotes": "ملخص مختصر لمفتاح الإجابة إن ظهر", "skills": [{"label": "س1", "skill": "اسم المهارة", "domain": "نحو أو إملاء أو ضبط وشكل أو صرف أو قراءة أو شامل", "max": 5}]}`;
+          const parts = [{ text: prompt }, ...imgs.map((im) => ({ inlineData: { mimeType: im.mimeType, data: im.data } }))];
           const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent`, {
             method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-              "x-goog-api-key": apiKey
-            },
-            body: JSON.stringify({
-              contents: [{
-                parts: [
-                  { text: `اقرأ اسم الطالبة وعلامات الأسئلة من بوكس العلامات في أعلى ورقة الامتحان. الأسئلة هي: ${qLabels}. أعد النتيجة بصيغة JSON فقط بهذا الشكل: {"studentName": "...", "scores": [number, ...]}` },
-                  { inlineData: { mimeType, data: base64Data } }
-                ]
-              }]
-            })
+            headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
+            body: JSON.stringify({ contents: [{ parts }] })
           });
           if (!res.ok) {
             const errJson = await res.json().catch(() => ({}));
@@ -2169,7 +2495,256 @@
           const res = await fetch(sheetsUrl, {
             method: "POST",
             headers: { "Content-Type": "text/plain;charset=utf-8" },
-            body: JSON.stringify({ action: "ocrScoreBox", imageBase64: base64Data, mimeType, qLabels })
+            body: JSON.stringify({ action: "extractExam", images: imgs })
+          });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const data = await res.json();
+          if (!data || !data.ok || !data.result) throw new Error(data?.error || "تأكدي من تحديث Code.gs في Google Sheet");
+          parsed = data.result;
+        }
+
+        if (parsed.examTitle) state.examTitle = String(parsed.examTitle).trim();
+        if (parsed.answerNotes && !state.originalExamNotes.trim()) {
+          state.originalExamNotes = String(parsed.answerNotes).trim();
+        }
+        if (Array.isArray(parsed.skills) && parsed.skills.length > 0) {
+          const newSkills = parsed.skills.map((s, i) => ({
+            id: `q_ex_${Date.now()}_${i}`,
+            label: String(s.label || `س${i + 1}`).trim(),
+            skill: String(s.skill || "مهارة لغوية").trim(),
+            domain: AVAILABLE_DOMAINS.includes(s.domain) ? s.domain : "نحو",
+            max: Math.min(100, Math.max(1, parseScoreValue(s.max) || 5))
+          }));
+          state.skills = newSkills;
+          state.students.forEach((st) => {
+            const nextScores = {};
+            newSkills.forEach((q) => { nextScores[q.id] = q.max; });
+            st.scores = nextScores;
+          });
+          state.isSampleData = false;
+          renderAll();
+          statusEl.textContent = `✓ تم استخراج ${newSkills.length} أسئلة/مهارات من الامتحان الأصلي بنجاح! راجعيها في الجدول أدناه.`;
+          showToast(`تم استخراج ${newSkills.length} أسئلة من الامتحان الأصلي ✓`);
+        } else {
+          statusEl.textContent = "لم أتمكن من تمييز الأسئلة تلقائياً، يمكنكِ إضافتها يدوياً بالجدول أدناه.";
+        }
+      } catch (err) {
+        statusEl.textContent = `تعذّر استخراج الأسئلة: ${err.message || "تحققي من الإعدادات والاتصال."}`;
+        showToast("تعذّر قراءة الامتحان الأصلي حالياً");
+      } finally {
+        btn.disabled = false;
+        btnLabel.textContent = "استخراج الأسئلة والمهارات تلقائياً (AI)";
+      }
+    });
+
+    // === PULL ROSTER FROM TEACHER'S GOOGLE SHEET ===
+    document.getElementById("pull-roster-btn").addEventListener("click", async () => {
+      const sheetsUrl = getSheetsUrl();
+      if (!sheetsUrl) {
+        openSettingsModal();
+        showToast("اربطي جدول Google Sheet الخاص بكِ من الإعدادات أولاً");
+        return;
+      }
+      const btn = document.getElementById("pull-roster-btn");
+      btn.disabled = true;
+      showToast("جارٍ جلب قائمة الطالبات من Google Sheet...");
+      try {
+        const sep = sheetsUrl.includes("?") ? "&" : "?";
+        const res = await fetch(`${sheetsUrl}${sep}action=roster`);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        if (!data || !data.ok || !Array.isArray(data.rows) || !data.rows.length) {
+          showToast(data?.error || "الجدول فارغ أو لم يتم تحديث كود Code.gs.");
+          return;
+        }
+        const rows = data.rows;
+        let startIdx = 0;
+        let nameCol = 0;
+        const firstRow = (rows[0] || []).map((c) => String(c || "").trim());
+        const headerNameIdx = firstRow.findIndex((c) => c.includes("الاسم") || c.includes("اسم") || c.toLowerCase().includes("name"));
+        if (headerNameIdx >= 0) {
+          startIdx = 1;
+          nameCol = headerNameIdx;
+        }
+        const imported = [];
+        for (let idx = startIdx; idx < rows.length; idx++) {
+          const r = rows[idx];
+          if (!r) continue;
+          const cell = String(r[nameCol] ?? "").trim();
+          if (!cell) continue;
+          const scores = {};
+          state.skills.forEach((q, qIdx) => {
+            const parsed = parseScoreValue(r[nameCol + 1 + qIdx]);
+            scores[q.id] = !isNaN(parsed) ? Math.min(q.max, Math.max(0, parsed)) : q.max;
+          });
+          imported.push({ id: `gs_${Date.now()}_${idx}`, name: cell, scores, status: "قيد المتابعة", gapOverride: "" });
+        }
+        if (!imported.length) {
+          showToast("لم أجد أسماء طالبات في الورقة.");
+          return;
+        }
+        let mode = "replace";
+        if (state.students.length > 0) {
+          const pick = await showConfirmDialog({
+            title: `تم جلب ${imported.length} طالبة من Google Sheet`,
+            message: `الورقة: «${data.sheetName || "الأولى"}». هل ترغبين باستبدال القائمة الحالية أم الإضافة إليها؟`,
+            buttons: [
+              { label: "إلغاء", value: "cancel", className: "rounded-xl border border-slate-200 px-3.5 py-2 text-xs font-bold text-slate-600 hover:bg-slate-50" },
+              { label: "إضافة للقائمة", value: "append", className: "rounded-xl border border-[#0F4C5C] bg-[#E8F1F2] px-3.5 py-2 text-xs font-bold text-[#0F4C5C] hover:bg-[#d5e7e9]" },
+              { label: "استبدال القائمة", value: "replace", autofocus: true, className: "rounded-xl bg-[#0F4C5C] px-3.5 py-2 text-xs font-bold text-white hover:bg-[#0B3A46]" }
+            ]
+          });
+          if (pick.action === "cancel") return;
+          mode = pick.action;
+        }
+        if (mode === "append") {
+          state.students = [...state.students, ...imported];
+        } else {
+          state.students = imported;
+          state.selectedStudentId = imported[0].id;
+        }
+        state.isSampleData = false;
+        renderAll();
+        showToast(`تم جلب ${imported.length} طالبة من Google Sheet بنجاح ✓`);
+      } catch (err) {
+        showToast("تعذّر الجلب من Google Sheet؛ تأكدي من صلاحية (Anyone) وتحديث Code.gs.");
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    // === SYNC SUMMARY TO TEACHER'S GOOGLE SHEET ===
+    document.getElementById("sync-summary-sheets-btn").addEventListener("click", async () => {
+      const sheetsUrl = getSheetsUrl();
+      if (!sheetsUrl) {
+        openSettingsModal();
+        showToast("اربطي جدول Google Sheet الخاص بكِ أولاً من الإعدادات");
+        return;
+      }
+      if (!state.students.length) {
+        showToast("لا توجد طالبات لحفظهن في الجدول بعد.");
+        return;
+      }
+      const btn = document.getElementById("sync-summary-sheets-btn");
+      btn.disabled = true;
+      showToast("جارٍ حفظ ملخص النتائج والتشخيص في Google Sheet...");
+      try {
+        const maxTotal = getMaxTotal();
+        const headers = [
+          "الرمز",
+          "اسم الطالبة",
+          ...state.skills.map((q) => `${q.label} - ${q.skill} (/${q.max})`),
+          `المجموع (/${maxTotal})`,
+          "المهارات المتقنة",
+          "موضع الخلل الدقيق",
+          "نوع الفجوة",
+          "الخطة العلاجية المقترحة",
+          "حالة المتابعة"
+        ];
+        const rows = state.students.map((st, idx) => {
+          const diag = diagnoseStudent(st);
+          return [
+            `طالبة ${idx + 1}`,
+            state.privacyMode ? `طالبة ${idx + 1}` : st.name,
+            ...state.skills.map((q) => getClampedScore(st, q)),
+            getStudentTotal(st),
+            diag.mastered.join("، ") || "—",
+            diag.gaps.map((g) => `${g.label}: ${g.skill}`).join(" | ") || "لا يوجد",
+            diag.gapType,
+            diag.primaryGap ? `خطة أسبوعية + ورقة عمل (${diag.primaryGap.skill})` : "بطاقة إثرائية",
+            st.status
+          ];
+        });
+        const res = await fetch(sheetsUrl, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ action: "syncSummary", headers, rows })
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        if (data && data.ok) {
+          showToast(`تم حفظ ${rows.length} طالبة في ورقة «${data.sheetName || "ملخص_التشخيص"}» داخل جدولكِ ✓`);
+        } else {
+          throw new Error(data?.error || "خطأ في التحديث");
+        }
+      } catch (err) {
+        showToast("تعذّر الحفظ في Google Sheet؛ تأكدي من تحديث Code.gs ونشره بصلاحية Anyone.");
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    // === AI OCR FOR EXAM PAPER SCORE BOX (Now Original-Exam-Aware!) ===
+    document.getElementById("ai-ocr-btn").addEventListener("click", async () => {
+      const apiKey = getGeminiKey();
+      const sheetsUrl = getSheetsUrl();
+      if (!apiKey && !sheetsUrl) {
+        openSettingsModal();
+        showToast("أدخلي مفتاح Gemini API أو رابط Google Apps Script لتفعيل القراءة الآلية");
+        return;
+      }
+      if (state.activePaperIndex < 0 || !state.uploadedPapers[state.activePaperIndex]) {
+        showToast("يرجى رفع صورة ورقة الامتحان أولاً");
+        return;
+      }
+      const btn = document.getElementById("ai-ocr-btn");
+      const btnLabel = document.getElementById("ai-ocr-btn-label");
+      const statusEl = document.getElementById("ocr-status");
+      btn.disabled = true;
+      btnLabel.innerHTML = `<span class="spinner"></span> جارٍ التحليل...`;
+      statusEl.textContent = "جارٍ ضغط الصورة وقراءة بوكس العلامات ومطابقته...";
+
+      try {
+        const paper = state.uploadedPapers[state.activePaperIndex];
+        const compressed = await compressImageDataUrl(paper.dataUrl, 1600, 0.84);
+        const base64Data = compressed.split(",")[1];
+        const mimeType = compressed.split(";")[0].split(":")[1] || "image/jpeg";
+        const qLabels = state.skills.map((q) => `${q.label} (${q.skill}, العظمى ${q.max})`).join(", ");
+        const origRef = state.originalExamPapers[0] || null;
+        const origBase64 = origRef ? origRef.dataUrl.split(",")[1] : "";
+        const origMime = origRef ? (origRef.dataUrl.split(";")[0].split(":")[1] || "image/jpeg") : "image/jpeg";
+        const examNotes = state.originalExamNotes || "";
+
+        let parsed = null;
+        if (apiKey) {
+          const prompt = `اقرئي اسم الطالبة وعلامات الأسئلة من بوكس العلامات في ورقة الامتحان` +
+            (origRef ? ` (الصورة الأولى هي الامتحان الأصلي للمرجع، والصورة الثانية هي ورقة الطالبة)` : ``) +
+            `. الأسئلة هي: ${qLabels}.` +
+            (examNotes ? ` ملاحظات/مفتاح الإجابة: ${examNotes}.` : ``) +
+            ` أعد النتيجة بصيغة JSON فقط بهذا الشكل: {"studentName": "...", "scores": [number, ...]}`;
+          const parts = [{ text: prompt }];
+          if (origBase64) parts.push({ inlineData: { mimeType: origMime, data: origBase64 } });
+          parts.push({ inlineData: { mimeType, data: base64Data } });
+
+          const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent`, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              "x-goog-api-key": apiKey
+            },
+            body: JSON.stringify({ contents: [{ parts }] })
+          });
+          if (!res.ok) {
+            const errJson = await res.json().catch(() => ({}));
+            throw new Error(errJson?.error?.message || `HTTP ${res.status}`);
+          }
+          const json = await res.json();
+          const text = json?.candidates?.[0]?.content?.parts?.[0]?.text || "";
+          parsed = parseGeminiJson(text);
+        } else {
+          const res = await fetch(sheetsUrl, {
+            method: "POST",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify({
+              action: "ocrScoreBox",
+              imageBase64: base64Data,
+              mimeType,
+              qLabels,
+              examNotes,
+              hasOriginal: Boolean(origBase64),
+              originalBase64: origBase64 || undefined,
+              originalMime: origMime
+            })
           });
           if (!res.ok) throw new Error(`HTTP ${res.status}`);
           const data = await res.json();
@@ -2377,50 +2952,78 @@
     });
 
     // === CLOSED-LOOP APPS SCRIPT BRIDGE ===
-    const APPS_SCRIPT_TEMPLATE = `// كود الجسر الذكي لجدول: سجل المتابعة الحي — المُشخِّص التربوي الذكي
-// خطوات الإعداد (مرة واحدة):
-// 1) افتحي Google Sheet ← الإضافات (Extensions) ← Apps Script
-// 2) الصقي هذا الكود في Code.gs، ثم احفظي المشروع
-// 3) أضيفي مفتاح Gemini API في متغير GEMINI_API_KEY أدناه (أو في Project Settings → Script Properties باسم GEMINI_API_KEY)
-// 4) شغّلي الدالة setupSheet() مرة واحدة لإنشاء الورقة والعناوين تلقائياً
-// 5) اضغطي Deploy ← New deployment ← Web app ← Who has access: Anyone ثم انسخي رابط /exec إلى إعدادات المنصة
+    const APPS_SCRIPT_TEMPLATE = `// كود الجسر الذكي لربط منصة التقويم التشخيصي بجدول Google Sheet الخاص بكِ
+// خطوات الإعداد (مرة واحدة فقط):
+// 1) افتحي جدول Google Sheet الخاص بكِ ← Extensions (الإضافات) ← Apps Script
+// 2) امسحي أي كود موجود والصقي هذا الكود في Code.gs ثم احفظي (Ctrl+S)
+// 3) أضيفي مفتاح Gemini API مكان الجملة بالأسفل (أو في Project Settings ← Script Properties باسم GEMINI_API_KEY)
+// 4) شغّلي الدالة setupSheets() مرة واحدة (اختياري؛ أو ستُنشأ الأوراق تلقائياً عند أول اتصال)
+// 5) اضغطي Deploy ← New deployment ← Web app ← Who has access: Anyone ثم انسخي رابط /exec إلى المنصة
 
 const GEMINI_API_KEY = "ضع_مفتاح_GEMINI_API_هنا";
-const SHEET_NAME = "سجل_المتابعة_الحي";
+const LIVE_LOG_SHEET = "سجل_المتابعة_الحي";
+const SUMMARY_SHEET = "ملخص_التشخيص";
+const ROSTER_SHEET = "كشف_الطالبات";
 const GEMINI_MODEL = "gemini-2.5-flash";
 
-const HEADERS = [
-  "التاريخ والوقت", "رمز الطالبة", "اسم الطالبة", "المهارة المستهدفة",
-  "درجة ورقة العمل (%)", "حالة الحل المرفوع", "المشاكل والأخطاء المرصودة",
-  "فجوات جديدة مكتشفة", "المهمة العلاجية الإضافية", "رقم المحاولة",
-  "تأكيد الطالبة لقراءة النظام", "مراجعة المعلمة", "معرّف السجل"
+const LOG_HEADERS = [
+  "التاريخ والوقت",
+  "رمز الطالبة",
+  "اسم الطالبة",
+  "المهارة المستهدفة",
+  "درجة ورقة العمل (%)",
+  "حالة الحل المرفوع",
+  "المشاكل والأخطاء المرصودة",
+  "فجوات جديدة مكتشفة",
+  "المهمة العلاجية الإضافية",
+  "رقم المحاولة",
+  "تأكيد الطالبة لقراءة النظام",
+  "مراجعة المعلمة",
+  "معرّف السجل"
 ];
 
 function getApiKey_() {
   const propKey = PropertiesService.getScriptProperties().getProperty("GEMINI_API_KEY");
   if (propKey && propKey.trim()) return propKey.trim();
-  if (GEMINI_API_KEY && GEMINI_API_KEY.trim() && !GEMINI_API_KEY.includes("ضع_مفتاح")) return GEMINI_API_KEY.trim();
+  if (GEMINI_API_KEY && GEMINI_API_KEY.trim() && !GEMINI_API_KEY.includes("ضع_مفتاح")) {
+    return GEMINI_API_KEY.trim();
+  }
   throw new Error("لم يتم ضبط مفتاح GEMINI_API_KEY في كود الجسر الذكي (Code.gs).");
 }
 
-function getOrCreateSheet_() {
+function getOrCreateSheet_(name, headers) {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
-  let sheet = ss.getSheetByName(SHEET_NAME);
+  let sheet = ss.getSheetByName(name);
   if (!sheet) {
-    sheet = ss.insertSheet(SHEET_NAME);
-    sheet.appendRow(HEADERS);
+    sheet = ss.insertSheet(name);
+    if (headers && headers.length) {
+      sheet.appendRow(headers);
+      styleHeaderRow_(sheet, headers.length);
+    }
     sheet.setRightToLeft(true);
-    const hr = sheet.getRange(1, 1, 1, HEADERS.length);
-    hr.setFontWeight("bold").setBackground("#0F4C5C").setFontColor("#FFFFFF");
-    sheet.setFrozenRows(1);
   }
   return sheet;
 }
 
-function setupSheet() { getOrCreateSheet_(); }
+function styleHeaderRow_(sheet, colCount) {
+  const hr = sheet.getRange(1, 1, 1, colCount);
+  hr.setFontWeight("bold").setBackground("#0F4C5C").setFontColor("#FFFFFF");
+  sheet.setFrozenRows(1);
+}
+
+function setupSheets() {
+  getOrCreateSheet_(LIVE_LOG_SHEET, LOG_HEADERS);
+  getOrCreateSheet_(SUMMARY_SHEET, ["الرمز", "اسم الطالبة", "العلامة الكلية", "المهارات المتقنة", "موضع الخلل الدقيق", "نوع الفجوة", "الخطة العلاجية", "حالة المتابعة"]);
+  Logger.log("تم تجهيز أوراق العمل بنجاح!");
+}
+
+function setupSheet() {
+  setupSheets();
+}
 
 function jsonOutput_(obj) {
-  return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);
+  return ContentService.createTextOutput(JSON.stringify(obj))
+    .setMimeType(ContentService.MimeType.JSON);
 }
 
 function findRowByLogId_(sheet, logId) {
@@ -2434,19 +3037,52 @@ function findRowByLogId_(sheet, logId) {
   return -1;
 }
 
-function doGet() {
+function doGet(e) {
   try {
-    const sheet = getOrCreateSheet_();
+    const action = (e && e.parameter && e.parameter.action) ? String(e.parameter.action) : "logs";
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+
+    if (action === "ping") {
+      return jsonOutput_({
+        ok: true,
+        spreadsheetName: ss.getName(),
+        spreadsheetUrl: ss.getUrl(),
+        sheets: ss.getSheets().map(function(s) { return s.getName(); })
+      });
+    }
+
+    if (action === "roster") {
+      const sheet = ss.getSheetByName(ROSTER_SHEET) || ss.getSheets()[0];
+      if (!sheet) return jsonOutput_({ ok: true, rows: [], sheetName: "" });
+      const values = sheet.getDataRange().getValues();
+      return jsonOutput_({ ok: true, sheetName: sheet.getName(), rows: values });
+    }
+
+    const sheet = getOrCreateSheet_(LIVE_LOG_SHEET, LOG_HEADERS);
     const values = sheet.getDataRange().getValues();
     if (values.length <= 1) return jsonOutput_({ ok: true, rows: [] });
     values.shift();
-    const rows = values.filter(r => r[1] || r[2]).map(r => ({
-      timestamp: r[0] instanceof Date ? Utilities.formatDate(r[0], Session.getScriptTimeZone(), "yyyy-MM-dd HH:mm") : String(r[0] || ""),
-      studentCode: String(r[1] || ""), studentName: String(r[2] || ""), skill: String(r[3] || ""),
-      score: Number(r[4]) || 0, status: String(r[5] || ""), detectedErrors: String(r[6] || ""),
-      newGaps: String(r[7] || ""), extraTaskText: String(r[8] || ""), attempt: Number(r[9]) || 1,
-      studentConfirm: String(r[10] || ""), teacherReview: String(r[11] || "قيد المراجعة"), logId: String(r[12] || "")
-    }));
+    const rows = values
+      .filter(function(r) { return r[1] || r[2]; })
+      .map(function(r) {
+        return {
+          timestamp: r[0] instanceof Date
+            ? Utilities.formatDate(r[0], Session.getScriptTimeZone(), "yyyy-MM-dd HH:mm")
+            : String(r[0] || ""),
+          studentCode: String(r[1] || ""),
+          studentName: String(r[2] || ""),
+          skill: String(r[3] || ""),
+          score: Number(r[4]) || 0,
+          status: String(r[5] || ""),
+          detectedErrors: String(r[6] || ""),
+          newGaps: String(r[7] || ""),
+          extraTaskText: String(r[8] || ""),
+          attempt: Number(r[9]) || 1,
+          studentConfirm: String(r[10] || ""),
+          teacherReview: String(r[11] || "قيد المراجعة"),
+          logId: String(r[12] || "")
+        };
+      });
     return jsonOutput_({ ok: true, rows: rows });
   } catch (err) {
     return jsonOutput_({ ok: false, error: err.message });
@@ -2455,8 +3091,42 @@ function doGet() {
 
 function doPost(e) {
   try {
+    if (!e || !e.postData || !e.postData.contents) {
+      throw new Error("لم يتم استلام محتوى الطلب.");
+    }
     const payload = JSON.parse(e.postData.contents);
-    const sheet = getOrCreateSheet_();
+
+    if (payload.action === "extractExam") {
+      const images = Array.isArray(payload.images) ? payload.images : [];
+      if (!images.length) throw new Error("لم تُرفق صور الامتحان الأصلي.");
+      const prompt = "أنتِ معلمة لغة عربية خبيرة. اقرئي صور الامتحان الأصلي أو نموذج الإجابة المرفقة واستخرجي عنوان الاختبار (إن وجد)، وجميع الأسئلة والمهارات اللغوية التي يقيسها كل سؤال وعلامته العظمى، ومختصراً لنموذج الإجابة. " +
+        "أعيدي النتيجة بصيغة JSON فقط بدون أي نص إضافي بهذا الشكل: " +
+        "{\\"examTitle\\": \\"...\\", \\"answerNotes\\": \\"ملخص مختصر لمفتاح الإجابة إن ظهر\\", \\"skills\\": [{\\"label\\": \\"س1\\", \\"skill\\": \\"اسم المهارة\\", \\"domain\\": \\"نحو أو إملاء أو ضبط وشكل أو صرف أو قراءة أو شامل\\", \\"max\\": 5}]}";
+      const parts = [{ text: prompt }];
+      images.slice(0, 4).forEach(function(img) {
+        if (img && img.data) {
+          parts.push({ inlineData: { mimeType: img.mimeType || "image/jpeg", data: img.data } });
+        }
+      });
+      const result = callGeminiParts_(parts);
+      return jsonOutput_({ ok: true, result: result });
+    }
+
+    if (payload.action === "syncSummary") {
+      const headers = Array.isArray(payload.headers) ? payload.headers : [];
+      const rows = Array.isArray(payload.rows) ? payload.rows : [];
+      if (!headers.length) throw new Error("بيانات الملخص غير مكتملة.");
+      const sheet = getOrCreateSheet_(SUMMARY_SHEET, headers);
+      sheet.clear();
+      sheet.setRightToLeft(true);
+      const table = [headers].concat(rows);
+      sheet.getRange(1, 1, table.length, headers.length).setValues(table);
+      styleHeaderRow_(sheet, headers.length);
+      sheet.autoResizeColumns(1, headers.length);
+      return jsonOutput_({ ok: true, count: rows.length, sheetName: SUMMARY_SHEET });
+    }
+
+    const sheet = getOrCreateSheet_(LIVE_LOG_SHEET, LOG_HEADERS);
 
     if (payload.action === "updateConfirm") {
       const targetRow = findRowByLogId_(sheet, payload.logId);
@@ -2467,61 +3137,100 @@ function doPost(e) {
 
     if (payload.action === "updateTeacherReview") {
       const targetRow = findRowByLogId_(sheet, payload.logId);
-      if (targetRow < 0) return jsonOutput_({ ok: false, error: "لم يتم العثور على السجل في الجدول." });
+      if (targetRow < 0) return jsonOutput_({ ok: false, error: "لم يتم العثور على السجل المطلوب في الجدول." });
       sheet.getRange(targetRow, 12).setValue(String(payload.teacherReview || "قيد المراجعة"));
       return jsonOutput_({ ok: true, updatedRow: targetRow });
     }
 
     if (payload.action === "ocrScoreBox") {
-      const result = callGeminiRequest_(
-        "اقرأ اسم الطالبة وعلامات الأسئلة من بوكس العلامات في أعلى ورقة الامتحان. الأسئلة هي: " + (payload.qLabels || "") + ". أعد النتيجة بصيغة JSON فقط: {\\"studentName\\": \\"...\\", \\"scores\\": [number, ...]}",
-        payload.imageBase64, payload.mimeType || "image/jpeg"
-      );
+      if (!payload.imageBase64) throw new Error("لم تُرفق صورة ورقة الامتحان.");
+      const extraCtx = payload.examNotes ? (" ملاحظات/مفتاح الإجابة: " + payload.examNotes + ".") : "";
+      const prompt = "اقرئي اسم الطالبة وعلامات الأسئلة من ورقة الامتحان المرفقة" +
+        (payload.hasOriginal ? " (تم إرفاق صورة الامتحان الأصلي أولاً للمقارنة، ثم ورقة الطالبة ثانياً)" : "") +
+        ". الأسئلة هي: " + (payload.qLabels || "") + "." + extraCtx +
+        " أعيدي النتيجة بصيغة JSON فقط: {\\"studentName\\": \\"...\\", \\"scores\\": [number, ...]}";
+      const parts = [{ text: prompt }];
+      if (payload.originalBase64) {
+        parts.push({ inlineData: { mimeType: payload.originalMime || "image/jpeg", data: payload.originalBase64 } });
+      }
+      parts.push({ inlineData: { mimeType: payload.mimeType || "image/jpeg", data: payload.imageBase64 } });
+      const result = callGeminiParts_(parts);
       return jsonOutput_({ ok: true, result: result });
     }
 
     let analysis = payload.analysis || null;
     if (payload.action === "analyzeAndLog" && payload.imageBase64) {
-      const prompt = "أنتِ معلمة لغة عربية خبيرة. افحصي صورة ورقة العمل المحلولة هذه في مهارة (" + (payload.skill || "كل الاختبار") + ") مع التركيز الدقيق على الإعراب، الاستخراج، الضبط بالحركات، والإملاء. " +
-        "أعيدي النتيجة بصيغة JSON فقط بهذا الهيكل: {\\"score\\": 85, \\"status\\": \\"مُتقنة أو بحاجة لتدريب إضافي\\", \\"detectedErrors\\": \\"وصف واضح للأخطاء\\", \\"explanation\\": \\"شرح مبسط وودود\\", \\"newGaps\\": \\"أي فجوات إضافية أو لا توجد فجوات إضافية\\", \\"extraTasks\\": [\\"سؤال علاجي 1\\", \\"سؤال علاجي 2\\"]}";
-      analysis = callGeminiRequest_(prompt, payload.imageBase64, payload.mimeType || "image/jpeg");
+      const ctx = payload.examNotes ? (" مرجع الامتحان/مفتاح الإجابة: " + payload.examNotes + ".") : "";
+      const prompt = "أنتِ معلمة لغة عربية خبيرة. افحصي صورة ورقة العمل المحلولة هذه في مهارة (" + (payload.skill || "كل الاختبار") + ") مع التركيز الدقيق على الإعراب، الاستخراج، الضبط بالحركات، والإملاء." + ctx +
+        " أعيدي النتيجة بصيغة JSON فقط بهذا الهيكل: " +
+        "{\\"score\\": 85, \\"status\\": \\"مُتقنة أو بحاجة لتدريب إضافي\\", \\"detectedErrors\\": \\"وصف واضح ودقيق للأخطاء\\", \\"explanation\\": \\"شرح مبسط وودود لسبب الخطأ وكيفية تصويبه\\", \\"newGaps\\": \\"أي فجوات أخرى إضافية أو لا توجد فجوات إضافية\\", \\"extraTasks\\": [\\"سؤال علاجي قصير 1\\", \\"سؤال علاجي قصير 2\\"]}";
+      analysis = callGeminiParts_([
+        { text: prompt },
+        { inlineData: { mimeType: payload.mimeType || "image/jpeg", data: payload.imageBase64 } }
+      ]);
     }
-    if (!analysis) throw new Error("لم يتم استلام بيانات التحليل");
+    if (!analysis) throw new Error("لم يتم استلام بيانات التحليل.");
 
     const score = Math.min(100, Math.max(0, Number(analysis.score) || 0));
     const status = analysis.status || (score >= 80 ? "مُتقنة" : "بحاجة لتدريب إضافي");
-    const logId = String(payload.logId || ("log_" + new Date().getTime()));
+    const logId = String(payload.logId || ("log_" + new Date().getTime() + "_" + Math.floor(Math.random() * 1000)));
     const nowStr = Utilities.formatDate(new Date(), Session.getScriptTimeZone(), "yyyy-MM-dd HH:mm");
     const extraTasksArr = Array.isArray(analysis.extraTasks) ? analysis.extraTasks : [];
 
     sheet.appendRow([
-      nowStr, String(payload.studentCode || "طالبة"), String(payload.studentName || ""),
-      String(payload.skill || "كل الاختبار"), score, String(status),
-      String(analysis.detectedErrors || "—"), String(analysis.newGaps || "لا توجد فجوات إضافية"),
-      extraTasksArr.join(" | "), Number(payload.attempt) || 1,
-      String(payload.studentConfirm || "بانتظار التأكيد"), "قيد المراجعة", logId
+      nowStr,
+      String(payload.studentCode || "طالبة"),
+      String(payload.studentName || ""),
+      String(payload.skill || "كل الاختبار"),
+      score,
+      String(status),
+      String(analysis.detectedErrors || "—"),
+      String(analysis.newGaps || "لا توجد فجوات إضافية"),
+      extraTasksArr.join(" | "),
+      Number(payload.attempt) || 1,
+      String(payload.studentConfirm || "بانتظار التأكيد"),
+      "قيد المراجعة",
+      logId
     ]);
 
-    return jsonOutput_({ ok: true, logId: logId, timestamp: nowStr, analysis: { ...analysis, score, status, extraTasks: extraTasksArr } });
+    return jsonOutput_({
+      ok: true,
+      logId: logId,
+      timestamp: nowStr,
+      analysis: {
+        score: score,
+        status: status,
+        detectedErrors: String(analysis.detectedErrors || "—"),
+        explanation: String(analysis.explanation || ""),
+        newGaps: String(analysis.newGaps || "لا توجد فجوات إضافية"),
+        extraTasks: extraTasksArr
+      }
+    });
   } catch (err) {
     return jsonOutput_({ ok: false, error: err.message });
   }
 }
 
-function callGeminiRequest_(prompt, base64Data, mimeType) {
+function callGeminiParts_(parts) {
+  const apiKey = getApiKey_();
   const url = "https://generativelanguage.googleapis.com/v1beta/models/" + GEMINI_MODEL + ":generateContent";
   const resp = UrlFetchApp.fetch(url, {
-    method: "post", contentType: "application/json",
-    headers: { "x-goog-api-key": getApiKey_() },
+    method: "post",
+    contentType: "application/json",
+    headers: { "x-goog-api-key": apiKey },
     muteHttpExceptions: true,
-    payload: JSON.stringify({ contents: [{ parts: [{ text: prompt }, { inlineData: { mimeType, data: base64Data } }] }] })
+    payload: JSON.stringify({ contents: [{ parts: parts }] })
   });
-  if (resp.getResponseCode() !== 200) throw new Error("خطأ Gemini (HTTP " + resp.getResponseCode() + ")");
-  const json = JSON.parse(resp.getContentText());
+  const code = resp.getResponseCode();
+  const rawBody = resp.getContentText();
+  if (code !== 200) {
+    throw new Error("خطأ من Gemini API (HTTP " + code + "): " + rawBody.slice(0, 200));
+  }
+  const json = JSON.parse(rawBody);
   const text = (json.candidates && json.candidates[0] && json.candidates[0].content && json.candidates[0].content.parts && json.candidates[0].content.parts[0] && json.candidates[0].content.parts[0].text) || "";
   const cleaned = text.replace(/\`\`\`json\\s*/gi, "").replace(/\`\`\`\\s*/g, "");
   const match = cleaned.match(/\\{[\\s\\S]*\\}/);
-  if (!match) throw new Error("تعذّرت قراءة JSON من استجابة Gemini");
+  if (!match) throw new Error("تعذّرت قراءة صيغة JSON من استجابة Gemini.");
   return JSON.parse(match[0]);
 }`;
 
@@ -2742,6 +3451,7 @@ function callGeminiRequest_(prompt, base64Data, mimeType) {
               studentName: state.privacyMode ? "" : studentName,
               skill,
               attempt,
+              examNotes: state.originalExamNotes || "",
               imageBase64: base64Data,
               mimeType
             })
@@ -2756,7 +3466,8 @@ function callGeminiRequest_(prompt, base64Data, mimeType) {
             throw new Error(data?.error || "خطأ في الجسر الذكي");
           }
         } else {
-          const prompt = `أنتِ معلمة لغة عربية خبيرة. افحصي صورة ورقة العمل المحلولة هذه في مهارة (${skill}) مع التركيز الدقيق على الإعراب، الاستخراج، الضبط بالحركات، والإملاء. حدّدي أين بالضبط وقعت المشاكل، وهل ظهرت أي فجوات إضافية أخرى في الحل، ثم اقترحي 2-3 أسئلة علاجية قصيرة لمعالجتها. أعيدي النتيجة بصيغة JSON فقط بهذا الشكل:
+          const ctxNotes = state.originalExamNotes ? ` مرجع الامتحان/مفتاح الإجابة: ${state.originalExamNotes}.` : "";
+          const prompt = `أنتِ معلمة لغة عربية خبيرة. افحصي صورة ورقة العمل المحلولة هذه في مهارة (${skill}) مع التركيز الدقيق على الإعراب، الاستخراج، الضبط بالحركات، والإملاء.${ctxNotes} حدّدي أين بالضبط وقعت المشاكل، وهل ظهرت أي فجوات إضافية أخرى في الحل، ثم اقترحي 2-3 أسئلة علاجية قصيرة لمعالجتها. أعيدي النتيجة بصيغة JSON فقط بهذا الشكل:
 {"score": 80, "status": "مُتقنة أو بحاجة لتدريب إضافي", "detectedErrors": "وصف دقيق للأخطاء المرصودة", "explanation": "شرح مبسط وودود لسبب الخطأ وكيفية تصويبه", "newGaps": "أي فجوات إضافية أخرى مكتشفة أو لا توجد فجوات إضافية", "extraTasks": ["سؤال علاجي قصير 1", "سؤال علاجي قصير 2"]}`;
           const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent`, {
             method: "POST",

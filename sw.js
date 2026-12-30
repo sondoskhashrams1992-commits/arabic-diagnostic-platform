@@ -1,4 +1,4 @@
-const CACHE_NAME = "arabic-diag-app-v2";
+const CACHE_NAME = "arabic-diag-app-v3";
 const APP_SHELL = [
   "./",
   "./index.html",
