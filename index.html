@@ -868,6 +868,19 @@
               </div>
             </div>
 
+            <!-- Warm Encouragement Card -->
+            <div id="ws-res-encourage-card" class="rounded-2xl border border-emerald-200 bg-gradient-to-l from-emerald-50 via-[#FBF5E6] to-teal-50 p-4 shadow-sm">
+              <div class="flex items-start gap-3">
+                <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white text-[#C59B27] shadow-sm">
+                  <i data-lucide="heart-handshake" class="h-5 w-5"></i>
+                </div>
+                <div class="min-w-0 flex-1">
+                  <h4 id="ws-res-encourage-title" class="text-sm font-extrabold text-[#0F4C5C]">رسالة تشجيع لكِ</h4>
+                  <p id="ws-res-encourage-text" class="mt-1 text-sm leading-relaxed text-slate-800"></p>
+                </div>
+              </div>
+            </div>
+
             <div class="grid gap-3 sm:grid-cols-2">
               <div class="rounded-xl border border-rose-200 bg-rose-50/70 p-3.5">
                 <h4 class="text-xs font-extrabold text-rose-800">المشاكل والأخطاء المرصودة في الحل</h4>
@@ -884,12 +897,30 @@
               <p id="ws-res-explanation" class="mt-1.5 text-sm leading-relaxed text-slate-800"></p>
             </div>
 
-            <div id="ws-extra-task-box" class="rounded-xl border-2 border-[#0F4C5C]/20 bg-[#E8F1F2]/50 p-4">
-              <div class="flex items-center justify-between gap-2">
-                <h4 class="text-xs font-extrabold text-[#0F4C5C]">مهمة علاجية فورية مقترحة لمعالجة الفجوات</h4>
-                <button type="button" id="print-extra-task-btn" class="rounded-lg bg-white px-2.5 py-1 text-xs font-bold text-[#0F4C5C] border border-[#0F4C5C]/20 hover:bg-slate-50">طباعة المهمة</button>
+            <!-- Optional Extra Remedial / Enrichment Worksheet -->
+            <div id="ws-extra-task-box" class="rounded-2xl border-2 border-[#0F4C5C]/20 bg-[#E8F1F2]/50 p-4 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h4 id="ws-extra-prompt-title" class="text-xs font-extrabold text-[#0F4C5C]">هل تحتاجين ورقة عمل إضافية للتدريب؟</h4>
+                  <p id="ws-extra-prompt-sub" class="mt-0.5 text-[11px] text-slate-600">يمكنكِ فتحها، نسخها، طباعتها أو طلب تمارين جديدة متى أردتِ.</p>
+                </div>
+                <div class="flex flex-wrap gap-2">
+                  <button type="button" id="ws-toggle-extra-btn" class="rounded-xl bg-[#0F4C5C] px-3 py-1.5 text-xs font-bold text-white hover:bg-[#0B3A46]">فتح ورقة العمل الإضافية</button>
+                  <button type="button" id="ws-new-extra-btn" class="rounded-xl border border-[#C59B27] bg-[#FBF5E6] px-3 py-1.5 text-xs font-bold text-[#8A6914] hover:bg-[#F5E9C9]">تمارين إضافية جديدة</button>
+                </div>
               </div>
-              <ol id="ws-res-extra-list" class="mt-2 list-decimal list-inside space-y-1.5 text-sm text-slate-800"></ol>
+
+              <div id="ws-extra-panel" class="space-y-3 rounded-xl border border-white bg-white/90 p-3.5 shadow-sm">
+                <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2">
+                  <p id="ws-extra-ws-title" class="text-xs font-extrabold text-[#0F4C5C]">ورقة عمل إضافية مقترحة</p>
+                  <div class="flex flex-wrap gap-1.5">
+                    <button type="button" id="ws-copy-extra-btn" class="rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-bold text-slate-700 hover:bg-slate-50">نسخ التمارين</button>
+                    <button type="button" id="print-extra-task-btn" class="rounded-lg border border-[#0F4C5C]/25 bg-[#E8F1F2] px-2.5 py-1 text-[11px] font-bold text-[#0F4C5C] hover:bg-[#d7e8ea]">طباعة / حفظ PDF</button>
+                  </div>
+                </div>
+                <p id="ws-extra-tip" class="hidden rounded-lg bg-[#FBF5E6] px-3 py-2 text-xs font-medium text-[#8A6914]"></p>
+                <ol id="ws-res-extra-list" class="list-decimal list-inside space-y-2 text-sm text-slate-800"></ol>
+              </div>
             </div>
 
             <!-- Reliability Confirmation by Student -->
@@ -1007,7 +1038,7 @@
 
   <footer class="no-print border-t border-[#E8DFC8] bg-white/70 py-3 px-4 text-center text-xs text-slate-500 flex flex-wrap items-center justify-center gap-x-3 gap-y-1.5">
     <span>جميع الحقوق محفوظة © 2026 — مِنَصَّة التقويم التشخيصي والتعلّم المكيّف • <span dir="ltr">sondoskhashrams1992-commits</span></span>
-    <span class="rounded-full bg-[#E8F1F2] px-2.5 py-0.5 text-[11px] font-bold text-[#0F4C5C]">الإصدار 7.0 (بوابتان + امتحان وإجابة نموذجية)</span>
+    <span class="rounded-full bg-[#E8F1F2] px-2.5 py-0.5 text-[11px] font-bold text-[#0F4C5C]">الإصدار 8.0 (تشجيع الطالبة + أوراق عمل إضافية)</span>
     <button type="button" id="force-refresh-btn" class="rounded-lg border border-slate-300 bg-white px-2.5 py-0.5 text-[11px] font-bold text-slate-700 hover:bg-slate-100">تحديث التطبيق</button>
   </footer>
 
@@ -3387,32 +3418,39 @@
     document.getElementById("print-extra-task-btn").addEventListener("click", () => {
       const log = state.liveLogs.find((l) => l.id === state.activeLogId);
       if (!log) {
-        showToast("لا توجد مهمة علاجية جاهزة للطباعة بعد.");
+        showToast("لا توجد ورقة عمل إضافية جاهزة للطباعة بعد.");
         return;
       }
       const displaySt = state.privacyMode ? log.studentCode : (log.studentName || log.studentCode);
-      const tasks = Array.isArray(log.extraTasks) && log.extraTasks.length > 0
-        ? log.extraTasks
-        : ["أحسنتِ! أنتِ جاهزة للانتقال للمهارة التالية."];
+      const scoreNum = Number(log.score) || 0;
+      const encText = buildEncouragementMessage(scoreNum, displaySt, log.skill, log.encouragement);
+      const tasks = wsCurrentExtraTasks.length
+        ? wsCurrentExtraTasks
+        : (Array.isArray(log.extraTasks) && log.extraTasks.length > 0 ? log.extraTasks : getPracticeSet(log.skill, 0).tasks);
+      const wsTitle = wsCurrentExtraTitle || log.extraWorksheetTitle || "ورقة عمل إضافية مكيّفة";
       const host = document.getElementById("print-area-extra");
       host.innerHTML = `
         <div class="worksheet-page">
           <div class="flex items-center justify-between border-b-2 border-[#0F4C5C] pb-3">
             <div>
-              <h2 class="font-amiri text-2xl font-bold text-[#0F4C5C]">مهمة علاجية مكيّفة — الحلقة المغلقة</h2>
+              <h2 class="font-amiri text-2xl font-bold text-[#0F4C5C]">${escapeHtml(wsTitle)}</h2>
               <p class="text-xs font-bold text-[#C59B27]">المهارة المستهدفة: ${escapeHtml(log.skill)} • المحاولة ${Number(log.attempt) || 1}</p>
             </div>
             <div class="text-left text-xs text-slate-700">
               <p><strong>الطالبة:</strong> ${escapeHtml(displaySt)}</p>
-              <p class="mt-1"><strong>النتيجة السابقة:</strong> ${Number(log.score) || 0}% (${escapeHtml(log.status)})</p>
+              <p class="mt-1"><strong>النتيجة السابقة:</strong> ${scoreNum}% (${escapeHtml(log.status)})</p>
             </div>
           </div>
-          <div class="mt-4 rounded-xl border border-[#E5D5B0] bg-[#FBF5E6] p-3.5 text-sm">
-            <strong class="text-[#0F4C5C]">ملاحظات التصحيح وتوجيه سريع:</strong>
-            <p class="mt-1 text-slate-800">${escapeHtml(log.explanation || log.detectedErrors || "ركّزي على قراءة السؤال بدقة وتطبيق القاعدة.")}</p>
+          <div class="mt-4 rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-sm leading-relaxed text-slate-800">
+            <strong class="text-[#0F4C5C]">${escapeHtml(getEncouragementHeadline(scoreNum))}</strong>
+            <p class="mt-1">${escapeHtml(encText)}</p>
+          </div>
+          <div class="mt-3 rounded-xl border border-[#E5D5B0] bg-[#FBF5E6] p-3.5 text-sm">
+            <strong class="text-[#0F4C5C]">تذكير سريع وملاحظة:</strong>
+            <p class="mt-1 text-slate-800">${escapeHtml(wsCurrentExtraTip || log.explanation || log.detectedErrors || "ركّزي على قراءة السؤال بدقة وتطبيق القاعدة.")}</p>
           </div>
           <div class="mt-5 space-y-4">
-            <h3 class="text-sm font-extrabold text-[#0F4C5C]">المهام العلاجية المطلوبة:</h3>
+            <h3 class="text-sm font-extrabold text-[#0F4C5C]">التدريبات المطلوبة:</h3>
             ${tasks.map((t, i) => `
               <div class="rounded-xl border border-slate-300 p-3.5">
                 <p class="text-sm font-bold text-slate-800">${i + 1}. ${escapeHtml(t)}</p>
@@ -3422,7 +3460,7 @@
             `).join("")}
           </div>
           <div class="mt-6 flex items-center justify-between border-t border-slate-200 pt-3 text-xs text-slate-600">
-            <span>بعد الحل: صوّري الورقة وارفعيها في بوابة الطالبة للتحقق من الإتقان.</span>
+            <span>أنتِ قدّها يا بطلة! بعد الحل صوّري الورقة وارفعيها في بوابة الطالبة 🌟</span>
             <strong>توقيع المعلمة: _______________</strong>
           </div>
         </div>
@@ -3761,9 +3799,12 @@ function doPost(e) {
     let analysis = payload.analysis || null;
     if (payload.action === "analyzeAndLog" && payload.imageBase64) {
       const ctx = payload.examNotes ? (" مرجع الامتحان/نموذج الإجابة: " + payload.examNotes + ".") : "";
-      const prompt = "أنتِ معلمة لغة عربية خبيرة. افحصي صورة ورقة العمل المحلولة هذه في مهارة (" + (payload.skill || "كل الاختبار") + ") مع التركيز الدقيق على الإعراب، الاستخراج، الضبط بالحركات، والإملاء." + ctx +
+      const stLabel = String(payload.studentName || payload.studentCode || "يا بطلة");
+      const prompt = "أنتِ معلمة لغة عربية حنونة ومشجّعة وخبيرة. افحصي صورة ورقة العمل المحلولة للطالبة (" + stLabel + ") في مهارة (" + (payload.skill || "كل الاختبار") + ") مع التركيز الدقيق على الإعراب، الاستخراج، الضبط بالحركات، والإملاء." + ctx +
+        " ابدئي بكلمة تشجيعية دافئة تطيّب خاطر الطالبة وترفع معنوياتها وتقدّر جهدها وتحثّها بلطف على المواصلة وعدم الاستسلام (بأسلوب تربوي محبب وإيجابي مهما كانت الدرجة)." +
+        " ثم اقترحي 3 إلى 4 أسئلة تدريبية قصيرة لورقة عمل إضافية اختيارية تناسب مستواها (علاجية مبسطة إذا كانت الدرجة أقل من 80، أو إثرائية اختيارية إذا كانت الدرجة 80 فأكثر)." +
         " أعيدي النتيجة بصيغة JSON فقط بهذا الهيكل: " +
-        "{\\"score\\": 85, \\"status\\": \\"مُتقنة أو بحاجة لتدريب إضافي\\", \\"detectedErrors\\": \\"وصف واضح ودقيق للأخطاء\\", \\"explanation\\": \\"شرح مبسط وودود لسبب الخطأ وكيفية تصويبه\\", \\"newGaps\\": \\"أي فجوات أخرى إضافية أو لا توجد فجوات إضافية\\", \\"extraTasks\\": [\\"سؤال علاجي قصير 1\\", \\"سؤال علاجي قصير 2\\"]}";
+        "{\\"score\\": 85, \\"status\\": \\"مُتقنة أو بحاجة لتدريب إضافي\\", \\"encouragement\\": \\"رسالة تشجيعية دافئة ومحفّزة باسم الطالبة من جملتين إلى ثلاث جمل ترفع معنوياتها وتحثها على المواصلة\\", \\"detectedErrors\\": \\"وصف واضح ولطيف للأخطاء\\", \\"explanation\\": \\"شرح مبسط وودود لسبب الخطأ وكيفية تصويبه\\", \\"newGaps\\": \\"أي فجوات أخرى إضافية أو لا توجد فجوات إضافية\\", \\"extraWorksheetTitle\\": \\"عنوان مشجّع قصير لورقة العمل الإضافية\\", \\"extraTasks\\": [\\"سؤال تدريبي 1\\", \\"سؤال تدريبي 2\\", \\"سؤال تدريبي 3\\"]}";
       analysis = callGeminiParts_([
         { text: prompt },
         { inlineData: { mimeType: payload.mimeType || "image/jpeg", data: payload.imageBase64 } }
@@ -3776,6 +3817,8 @@ function doPost(e) {
     const logId = String(payload.logId || ("log_" + new Date().getTime() + "_" + Math.floor(Math.random() * 1000)));
     const nowStr = Utilities.formatDate(new Date(), Session.getScriptTimeZone(), "yyyy-MM-dd HH:mm");
     const extraTasksArr = Array.isArray(analysis.extraTasks) ? analysis.extraTasks : [];
+    const encouragementText = String(analysis.encouragement || "").trim();
+    const extraWorksheetTitle = String(analysis.extraWorksheetTitle || "").trim();
 
     sheet.appendRow([
       nowStr,
@@ -3800,9 +3843,11 @@ function doPost(e) {
       analysis: {
         score: score,
         status: status,
+        encouragement: encouragementText,
         detectedErrors: String(analysis.detectedErrors || "—"),
         explanation: String(analysis.explanation || ""),
         newGaps: String(analysis.newGaps || "لا توجد فجوات إضافية"),
+        extraWorksheetTitle: extraWorksheetTitle,
         extraTasks: extraTasksArr
       }
     });
@@ -4024,30 +4069,179 @@ function callGeminiParts_(parts) {
       noBtn.classList.toggle("ring-rose-300", status === "بحاجة لمراجعة المعلمة");
     }
 
+    // === STUDENT ENCOURAGEMENT & EXTRA WORKSHEETS BANK ===
+    const EXTRA_PRACTICE_BANK = {
+      "الفاعل": [
+        { tip: "تذكّري: نسأل عن الفاعل بـ (مَن)، وهو دائماً مرفوع.", tasks: ["استخرجي الفاعل واذكري علامة رفعه: (أشرقتِ الشمسُ صباحاً).", "اضبطي الفاعل بالحركة المناسبة: (كتب الطالب درسه باتقان).", "حوّلي الفاعل إلى مثنّى وغيّري ما يلزم: (نجحَ المجتهدُ في الاختبار)."] },
+        { tip: "الفاعل يأتي بعد الفعل: ضمّة للمفرد، ألف للمثنّى، واو لجمع المذكر السالم.", tasks: ["حدّدي الفاعل في الجملة: (قرأتِ التلميذاتُ القصةَ بشغفٍ).", "أعربي الكلمة الملوّنة (وصلَ المسافرون إلى المطار).", "كوّني جملة فعلية فاعلها جمع مذكر سالم مرفوع بالواو."] }
+      ],
+      "المفعول به": [
+        { tip: "تذكّري: نسأل عن المفعول به بـ (ماذا)، وهو دائماً منصوب.", tasks: ["استخرجي المفعول به واذكري علامة نصبه: (ساعدتْ سلمى المحتاجين).", "اضبطي المفعول به: (قرأتْ نور الكتاب المفيد).", "أعربي (الشجرتين) في: (سقى البستانيُّ الشجرتين)."] },
+        { tip: "ينصب المفعول به بالفتحة (مفرد)، بالكسرة (جمع مؤنث)، أو بالياء (مثنّى/جمع مذكر).", tasks: ["ميّزي الفاعل من المفعول به: (كرّمتِ المعلمةُ المتفوقاتِ).", "اجعلي المفعول به جمع مؤنث سالماً واضبطيه: (شاهدتُ المسرحيةَ).", "أكملي بمفعول به مناسب مع ضبط آخره: (رسمتِ الفنانةُ ........)."] }
+      ],
+      "الهمزة المتوسطة": [
+        { tip: "قارني حركة الهمزة وحركة الحرف قبلها: الكسرة (نبرة) > الضمة (و) > الفتحة (أ) > السكون.", tasks: ["علّلي كتابة الهمزة المتوسطة في الكلمتين: (سُئِلَ) و(فَأْسٌ).", "صوّبي الخطأ الإملائي: (يقرءون)، (مؤثّر)، (بيءة).", "اكتبي الهمزة بالشكل الصحيح: (مـ...ـال)، (تـ...ـف)، (ر...يـة)."] },
+        { tip: "أقوى الحركات الكسرة وتناسبها النبرة (ئـ)، ثم الضمة (ؤ)، ثم الفتحة (أ).", tasks: ["رتّبي الكلمات التالية في جمل مفيدة: (مِئْذنة، مُؤَدَّب، سَأَلَ).", "اختاري الكتابة الصحيحة: (فؤاد / فإاد) و(مسؤول / مسأول).", "اكتبي ثلاث كلمات فيها همزة متوسطة على نبرة."] }
+      ],
+      "كان وأخواتها": [
+        { tip: "كان وأخواتها تدخل على الجملة الاسمية: ترفع المبتدأ (اسمها) وتنصب الخبر (خبرها).", tasks: ["أدخلي (كان) واضبطي الجملة: (السماءُ صافيةٌ).", "حدّدي اسم (أصبح) وخبرها: (أصبحَ الطريقُ سالكاً).", "صوّبي الخطأ: (ظلَّ الجوُّ باردٌ)."] },
+        { tip: "أخوات كان: أصبح، أضحى، ظلّ، بات، أمسى، صار، ليس — ترفع الأول وتنصب الثاني.", tasks: ["أدخلي (ليست) أو (صار) على الجملة: (المعلومتان واضحتان).", "أعربي الجملة كاملة: (كانَ القمرُ منيراً).", "حوّلي الخبر إلى جمع مذكر سالم: (أمسى العاملُ نشيطاً)."] }
+      ],
+      "النعت": [
+        { tip: "النعت يصف المنعوت قبله ويطابقه في: الإعراب، النوع، العدد، والتعريف/التنكير.", tasks: ["استخرجي النعت والمنعوت واذكري أوجه المطابقة: (قرأتُ قصةً ممتعةً).", "اضبطي النعت: (التقيتُ بالطالبةِ المجتهدة).", "أكملي بنعت مناسب مضبوط: (هذا كتابٌ ........)."] },
+        { tip: "تأكّدي أن النعت يتبع حركة المنعوت تماماً (رفعاً أو نصباً أو جرّاً).", tasks: ["صوّبي الخطأ: (شاهدتُ الأشجارَ العاليةُ).", "حوّلي النعت من المفرد إلى المثنّى: (فازتِ الطالبةُ المبدعةُ).", "كوّني جملة فيها نعت مجرور بالكسرة."] }
+      ],
+      "الإعراب": [
+        { tip: "ابدئي بتحديد نوع الجملة (اسمية أم فعلية)، ثم وظيفة الكلمة، ثم علامة الإعراب.", tasks: ["أعربي الجملة: (يجتهدُ الطالبُ في دروسهِ).", "حدّدي علامة الإعراب واذكري السبب: (حضرَ المعلمونَ مبكرين).", "صوّبي الحركة الخطأ: (قرأُتُ القصيدةُ الجميلةَ)."] },
+        { tip: "تذكّري العلامات الفرعية: الواو/الياء لجمع المذكر، الألف/الياء للمثنّى، الكسرة لنصب جمع المؤنث.", tasks: ["أعربي الكلمات الملوّنة: (أكرمَ المديرُ الفائزينَ).", "املئي الفراغ بكلمة مضبوطة: (إنَّ ........ صادقٌ).", "استخرجي مبتدأ وخبراً واذكري علامة رفعهما من جملة تكتبينها."] }
+      ],
+      "الاستخراج": [
+        { tip: "اقرئي المطلوب بدقة، ثم ابحثي عن الكلمة داخل سياق جملتها قبل اختيارها.", tasks: ["من الجملة (أشرقتِ الشمسُ الدافئةُ صباحاً على الحقولِ الخضراءِ) استخرجي: فعلاً، فاعلاً، نعتاً، اسماً مجروراً.", "حدّدي نوع الكلمة (اسم / فعل / حرف): (يكتبُ، مدرسةٌ، على، قديمٌ).", "استخرجي من جملتكِ اسماً منصوباً وبيّني سبب نصبه."] },
+        { tip: "تأكّدي من مطابقة الكلمة المستخرجة للقاعدة في العدد والضبط والمعنى.", tasks: ["استخرجي من (حافظَتِ الطالباتُ على النظافةِ حفاظاً رائعاً): فاعلاً، اسماً مجروراً، نعتاً.", "ميّزي بين المعرفة والنكرة في: (قرأتُ الكتابَ الجديدَ في مكتبةٍ هادئةٍ).", "استخرجي جمعاً وبيّني نوعه (مذكر سالم / مؤنث سالم / تكسير)."] }
+      ],
+      "الضبط": [
+        { tip: "اعرفي موقع الكلمة أولاً: المرفوع ضمّة، المنصوب فتحة، والمجرور كسرة.", tasks: ["اضبطي أواخر الكلمات بالحركات: (المعلم يشرح الدرس بوضوح).", "صوّبي ضبط الكلمات: (سلمتُ على صديقاً مخلصٌ).", "اضبطي الجملة كاملة: (تفتح الزهور في فصل الربيع)."] },
+        { tip: "انتبهي إلى السكون عند آخر الفعل المضارع المجزوم، والكسرة بعد حروف الجر.", tasks: ["اضبطي أواخر الكلمات بعد حرف الجر: (ذهبتُ إلى المدرسةِ مبكرةً).", "اضبطي: (لم يهمل الطالب واجبه).", "اكتبي جملة من ثلاث كلمات واضبطيها ضبطاً تاماً."] }
+      ],
+      "الإملاء": [
+        { tip: "جرّبي الوقف بالهاء للتفريق بين التاء المربوطة (ة) والتاء المفتوحة (ت) والهاء (ه).", tasks: ["صوّبي الأخطاء الإملائية: (المدرسه جميله وكتبت تلميذه درسها).", "أكملي بتاء مربوطة أو مفتوحة: (شجر...، بيـ...، قرأ...، طبيب...).", "فرّقي في الإملاء بين (ابن) و(بن) واكتبي مثالين."] },
+        { tip: "راجعي الهمزات (المتوسطة والمتطرفة) والتنوين واللام الشمسية والقمرية.", tasks: ["اكتبي ثلاث كلمات تحتوي على لام شمسية، وثلاثاً بلام قمرية.", "صوّبي: (قلمً، مدرستً، سماءً) مع ذكر السبب.", "اكتبي جملتين من إنشائكِ تحتويان على كلمات مهموزة وتاء مربوطة."] }
+      ],
+      "كل الاختبار": [
+        { tip: "خذِي نفساً عميقاً، واقرئي كل سؤال بهدوء ثم طبّقي القاعدة قبل كتابة الإجابة.", tasks: ["أعربي الجملة: (تحبُّ الطالبةُ القراءةَ المفيدةَ).", "صوّبي الخطأ الإملائي والنحوي: (كانتِ الغرفهَ واسعهٌ ومرتبهٌ).", "اضبطي أواخر الكلمات: (يكتب الطالبان الدرس في الدفتر)."] },
+        { tip: "المراجعة الهادئة بعد الحل تكشف لكِ الأخطاء الصغيرة بسهولة!", tasks: ["استخرجي الفاعل والمفعول به من: (تنظّمُ المدرسةُ رحلةً علميةً).", "علّلي كتابة الهمزة في (مِئْذنة) و(قَرَأَ).", "اكتبي جملة فيها (كان) أو إحدى أخواتها مع ضبط اسمها وخبرها."] }
+      ]
+    };
+
+    function getEncouragementHeadline(score) {
+      if (score >= 90) return "ما شاء الله عليكِ يا بطلة! إبداع وتفوّق 🌟";
+      if (score >= 80) return "أحسنتِ يا رائعة! إنجاز جميل ومُبشّر ✨";
+      if (score >= 60) return "بداية حلوة وجهدكِ يُقدَّر! أنتِ قريبة من الإتقان 💪";
+      return "لا بأس أبداً يا بطلة! كل خطوة تقرّبكِ من النجاح 💛";
+    }
+
+    function buildEncouragementMessage(score, studentName, skill, aiText) {
+      const cleanAi = String(aiText || "").trim();
+      if (cleanAi.length >= 12) return cleanAi;
+      const nm = String(studentName || "بطلتنا").trim() || "بطلتنا";
+      const sk = String(skill || "هذه المهارة").trim();
+      if (score >= 90) {
+        return `فخورة جداً بكِ يا ${nm}! أداؤكِ في مهارة «${sk}» رائع ويدل على اجتهادكِ وتركيزكِ العالي. واصلي هذا التألق الجميل، وإن أحببتِ يمكنكِ تجربة ورقة تحدٍّ إضافية لتزيدي تميّزكِ!`;
+      }
+      if (score >= 80) {
+        return `أبدعتِ يا ${nm}! أتقنتِ جانباً ممتازاً من مهارة «${sk}»، ومع خطوات بسيطة إضافية ستصلين للعلامة الكاملة بإذن الله. استمري بنفس الهمّة والثقة!`;
+      }
+      if (score >= 60) {
+        return `يعطيكِ العافية يا ${nm} على محاولتكِ واجتهادكِ! الأخطاء البسيطة في «${sk}» طبيعية جداً وهي التي تعلّمنا الصح. خذي وقتكِ، واقرئي التوضيح اللطيف، وجرّبي ورقة العمل الإضافية — أنا واثقة أنكِ ستتحسنين بسرعة!`;
+      }
+      return `لا يضيق صدركِ أبداً يا ${nm}! أهم شيء أنكِ حاولتِ ولم تستسلمي، وهذه أول خطوة حقيقية نحو الإتقان في «${sk}». راجعي الشرح المبسّط خطوة بخطوة، وجهّزتُ لكِ ورقة عمل إضافية سهلة ومشجّعة حتى تتدرّبي بهدوء وترجعي أقوى!`;
+    }
+
+    function getPracticeSet(skill, setIdx) {
+      const key = EXTRA_PRACTICE_BANK[skill] ? skill : "كل الاختبار";
+      const sets = EXTRA_PRACTICE_BANK[key];
+      const safeIdx = Math.abs(Number(setIdx) || 0) % sets.length;
+      return sets[safeIdx];
+    }
+
+    let wsExtraSetCounter = 0;
+    let wsCurrentExtraTasks = [];
+    let wsCurrentExtraTip = "";
+    let wsCurrentExtraTitle = "";
+
+    function renderWsExtraWorksheet(tasks, title, tip, openPanel) {
+      wsCurrentExtraTasks = Array.isArray(tasks) && tasks.length ? tasks : ["أحسنتِ! راجعي إجابتكِ وتأكّدي من الضبط والإملاء."];
+      wsCurrentExtraTitle = title || "ورقة عمل إضافية للتدريب";
+      wsCurrentExtraTip = tip || "";
+      const titleEl = document.getElementById("ws-extra-ws-title");
+      const tipEl = document.getElementById("ws-extra-tip");
+      const listEl = document.getElementById("ws-res-extra-list");
+      const panelEl = document.getElementById("ws-extra-panel");
+      const toggleBtn = document.getElementById("ws-toggle-extra-btn");
+      if (titleEl) titleEl.textContent = wsCurrentExtraTitle;
+      if (tipEl) {
+        tipEl.textContent = wsCurrentExtraTip;
+        tipEl.classList.toggle("hidden", !wsCurrentExtraTip);
+      }
+      if (listEl) listEl.innerHTML = wsCurrentExtraTasks.map((t) => `<li class="leading-relaxed">${escapeHtml(t)}</li>`).join("");
+      if (typeof openPanel === "boolean" && panelEl && toggleBtn) {
+        panelEl.classList.toggle("hidden", !openPanel);
+        toggleBtn.textContent = openPanel ? "إخفاء ورقة العمل" : "فتح ورقة العمل الإضافية";
+      }
+    }
+
+    document.getElementById("ws-toggle-extra-btn").addEventListener("click", () => {
+      const panelEl = document.getElementById("ws-extra-panel");
+      const openNow = panelEl.classList.contains("hidden");
+      panelEl.classList.toggle("hidden", !openNow);
+      document.getElementById("ws-toggle-extra-btn").textContent = openNow ? "إخفاء ورقة العمل" : "فتح ورقة العمل الإضافية";
+    });
+    document.getElementById("ws-new-extra-btn").addEventListener("click", () => {
+      const log = state.liveLogs.find((l) => l.id === state.activeLogId);
+      if (!log) return;
+      const set = getPracticeSet(log.skill, wsExtraSetCounter);
+      wsExtraSetCounter++;
+      renderWsExtraWorksheet(set.tasks, `ورقة تدريب إضافية (${wsExtraSetCounter}) في «${log.skill}»`, set.tip, true);
+      showToast("تم تجهيز ورقة تدريب إضافية جديدة ✓");
+    });
+    document.getElementById("ws-copy-extra-btn").addEventListener("click", () => {
+      const log = state.liveLogs.find((l) => l.id === state.activeLogId);
+      if (!log || !wsCurrentExtraTasks.length) return;
+      const dispName = state.privacyMode ? log.studentCode : (log.studentName || log.studentCode);
+      const encText = buildEncouragementMessage(Number(log.score) || 0, dispName, log.skill, log.encouragement);
+      const txt = [
+        wsCurrentExtraTitle || `ورقة عمل إضافية — ${log.skill}`,
+        encText,
+        wsCurrentExtraTip ? `تلميح سريع: ${wsCurrentExtraTip}` : "",
+        "",
+        ...wsCurrentExtraTasks.map((t, i) => `${i + 1}. ${t}`)
+      ].filter(Boolean).join("\n");
+      copyTextSafe(txt, "تم نسخ تمارين ورقة العمل الإضافية ✓");
+    });
+
     function displayWorksheetResult(log) {
       state.activeLogId = log.id;
       document.getElementById("ws-result-empty").classList.add("hidden");
       document.getElementById("ws-result-card").classList.remove("hidden");
 
       const dispName = state.privacyMode ? log.studentCode : (log.studentName || log.studentCode);
+      const scoreNum = Math.min(100, Math.max(0, Number(log.score) || 0));
       document.getElementById("ws-res-student").textContent = `${dispName} — مهارة: ${log.skill} (المحاولة ${log.attempt})`;
-      document.getElementById("ws-res-score-badge").textContent = `${log.score}%`;
+      document.getElementById("ws-res-score-badge").textContent = `${scoreNum}%`;
       const stBadge = document.getElementById("ws-res-status-badge");
       stBadge.textContent = log.status;
-      stBadge.className = String(log.status).includes("مُتقنة")
+      stBadge.className = scoreNum >= 80
         ? "rounded-xl bg-emerald-100 px-3.5 py-1.5 text-xs font-extrabold text-emerald-800"
         : "rounded-xl bg-amber-100 px-3.5 py-1.5 text-xs font-extrabold text-amber-900";
+
+      const encCard = document.getElementById("ws-res-encourage-card");
+      encCard.className = scoreNum >= 80
+        ? "rounded-2xl border border-emerald-200 bg-gradient-to-l from-emerald-50 via-[#FBF5E6] to-teal-50 p-4 shadow-sm"
+        : "rounded-2xl border border-amber-200 bg-gradient-to-l from-[#FBF5E6] via-amber-50 to-teal-50 p-4 shadow-sm";
+      document.getElementById("ws-res-encourage-title").textContent = getEncouragementHeadline(scoreNum);
+      document.getElementById("ws-res-encourage-text").textContent = buildEncouragementMessage(scoreNum, dispName, log.skill, log.encouragement);
 
       document.getElementById("ws-res-errors").textContent = log.detectedErrors || "لم تُرصد أخطاء جوهرية.";
       document.getElementById("ws-res-new-gaps").textContent = log.newGaps || "لا توجد فجوات إضافية مرصودة.";
       document.getElementById("ws-res-explanation").textContent = log.explanation || "أحسنتِ المحاولة! استمري على هذا المستوى.";
 
-      const extraList = document.getElementById("ws-res-extra-list");
-      const tasks = Array.isArray(log.extraTasks) && log.extraTasks.length > 0
-        ? log.extraTasks
-        : ["أحسنتِ! أنتِ جاهزة للانتقال للمهارة التالية."];
-      extraList.innerHTML = tasks.map((t) => `<li>${escapeHtml(t)}</li>`).join("");
+      document.getElementById("ws-extra-prompt-title").textContent = scoreNum >= 80
+        ? "أحسنتِ! هل تحبين ورقة تحدٍّ إضافية اختيارية؟"
+        : "لا تشيلي هم! هل تحتاجين ورقة عمل إضافية للتدريب؟";
+      document.getElementById("ws-extra-prompt-sub").textContent = scoreNum >= 80
+        ? "لتثبيت تميّزكِ إن رغبتِ — اضغطي لفتحها أو طباعتها."
+        : "جهّزتُ لكِ تمارين مبسّطة لتتقني المهارة بثقة — يمكنكِ طباعتها أو نسخها.";
+
+      wsExtraSetCounter = 0;
+      const defaultSet = getPracticeSet(log.skill, 0);
+      const aiTasks = Array.isArray(log.extraTasks) ? log.extraTasks.filter(Boolean) : [];
+      const tasks = aiTasks.length >= 2 ? aiTasks : defaultSet.tasks;
+      const wsTitle = log.extraWorksheetTitle || (scoreNum >= 80
+        ? `تحدٍّ إثرائي اختياري في «${log.skill}»`
+        : `ورقة عمل إضافية داعمة في «${log.skill}»`);
+      renderWsExtraWorksheet(tasks, wsTitle, defaultSet.tip, scoreNum < 80);
       updateConfirmButtonsUI(log.studentConfirm);
+      refreshIcons();
     }
 
     document.getElementById("analyze-worksheet-btn").addEventListener("click", async () => {
@@ -4115,8 +4309,9 @@ function callGeminiParts_(parts) {
           }
         } else {
           const ctxNotes = state.originalExamNotes ? ` مرجع الامتحان/مفتاح الإجابة: ${state.originalExamNotes}.` : "";
-          const prompt = `أنتِ معلمة لغة عربية خبيرة. افحصي صورة ورقة العمل المحلولة هذه في مهارة (${skill}) مع التركيز الدقيق على الإعراب، الاستخراج، الضبط بالحركات، والإملاء.${ctxNotes} حدّدي أين بالضبط وقعت المشاكل، وهل ظهرت أي فجوات إضافية أخرى في الحل، ثم اقترحي 2-3 أسئلة علاجية قصيرة لمعالجتها. أعيدي النتيجة بصيغة JSON فقط بهذا الشكل:
-{"score": 80, "status": "مُتقنة أو بحاجة لتدريب إضافي", "detectedErrors": "وصف دقيق للأخطاء المرصودة", "explanation": "شرح مبسط وودود لسبب الخطأ وكيفية تصويبه", "newGaps": "أي فجوات إضافية أخرى مكتشفة أو لا توجد فجوات إضافية", "extraTasks": ["سؤال علاجي قصير 1", "سؤال علاجي قصير 2"]}`;
+          const stLabel = state.privacyMode ? studentCode : (studentName || studentCode);
+          const prompt = `أنتِ معلمة لغة عربية حنونة ومشجّعة وخبيرة. افحصي صورة ورقة العمل المحلولة للطالبة (${stLabel}) في مهارة (${skill}) مع التركيز الدقيق على الإعراب، الاستخراج، الضبط بالحركات، والإملاء.${ctxNotes} ابدئي بكلمة تشجيعية دافئة تطيّب خاطر الطالبة وترفع معنوياتها وتقدّر جهدها وتحثّها بلطف على المواصلة وعدم الاستسلام مهما كانت الدرجة. ثم حدّدي أين وقعت المشاكل بلطف، وهل ظهرت أي فجوات إضافية، واقترحي 3 إلى 4 أسئلة تدريبية قصيرة لورقة عمل إضافية اختيارية تناسب مستواها (علاجية مبسّطة إذا كانت الدرجة أقل من 80، أو إثرائية اختيارية إذا كانت 80 فأكثر). أعيدي النتيجة بصيغة JSON فقط بهذا الشكل:
+{"score": 80, "status": "مُتقنة أو بحاجة لتدريب إضافي", "encouragement": "رسالة تشجيعية دافئة ومحفّزة باسم الطالبة من جملتين إلى ثلاث جمل ترفع معنوياتها وتحثها على المواصلة", "detectedErrors": "وصف دقيق ولطيف للأخطاء المرصودة", "explanation": "شرح مبسط وودود لسبب الخطأ وكيفية تصويبه", "newGaps": "أي فجوات إضافية أخرى مكتشفة أو لا توجد فجوات إضافية", "extraWorksheetTitle": "عنوان مشجّع قصير لورقة العمل الإضافية", "extraTasks": ["سؤال تدريبي 1", "سؤال تدريبي 2", "سؤال تدريبي 3"]}`;
           const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent`, {
             method: "POST",
             headers: {
@@ -4145,9 +4340,11 @@ function callGeminiParts_(parts) {
           skill,
           score,
           status: analysis.status || (score >= 80 ? "مُتقنة" : "بحاجة لتدريب إضافي"),
+          encouragement: String(analysis.encouragement || "").trim(),
           detectedErrors: analysis.detectedErrors || "—",
           explanation: analysis.explanation || "",
           newGaps: analysis.newGaps || "لا توجد فجوات إضافية",
+          extraWorksheetTitle: String(analysis.extraWorksheetTitle || "").trim(),
           extraTasks: Array.isArray(analysis.extraTasks) ? analysis.extraTasks : [],
           attempt,
           studentConfirm: "بانتظار التأكيد",

@@ -258,9 +258,12 @@ function doPost(e) {
     let analysis = payload.analysis || null;
     if (payload.action === "analyzeAndLog" && payload.imageBase64) {
       const ctx = payload.examNotes ? (" مرجع الامتحان/نموذج الإجابة: " + payload.examNotes + ".") : "";
-      const prompt = "أنتِ معلمة لغة عربية خبيرة. افحصي صورة ورقة العمل المحلولة هذه في مهارة (" + (payload.skill || "كل الاختبار") + ") مع التركيز الدقيق على الإعراب، الاستخراج، الضبط بالحركات، والإملاء." + ctx +
+      const stLabel = String(payload.studentName || payload.studentCode || "يا بطلة");
+      const prompt = "أنتِ معلمة لغة عربية حنونة ومشجّعة وخبيرة. افحصي صورة ورقة العمل المحلولة للطالبة (" + stLabel + ") في مهارة (" + (payload.skill || "كل الاختبار") + ") مع التركيز الدقيق على الإعراب، الاستخراج، الضبط بالحركات، والإملاء." + ctx +
+        " ابدئي بكلمة تشجيعية دافئة تطيّب خاطر الطالبة وترفع معنوياتها وتقدّر جهدها وتحثّها بلطف على المواصلة وعدم الاستسلام (بأسلوب تربوي محبب وإيجابي مهما كانت الدرجة)." +
+        " ثم اقترحي 3 إلى 4 أسئلة تدريبية قصيرة لورقة عمل إضافية اختيارية تناسب مستواها (علاجية مبسطة إذا كانت الدرجة أقل من 80، أو إثرائية اختيارية إذا كانت الدرجة 80 فأكثر)." +
         " أعيدي النتيجة بصيغة JSON فقط بهذا الهيكل: " +
-        "{\"score\": 85, \"status\": \"مُتقنة أو بحاجة لتدريب إضافي\", \"detectedErrors\": \"وصف واضح ودقيق للأخطاء\", \"explanation\": \"شرح مبسط وودود لسبب الخطأ وكيفية تصويبه\", \"newGaps\": \"أي فجوات أخرى إضافية أو لا توجد فجوات إضافية\", \"extraTasks\": [\"سؤال علاجي قصير 1\", \"سؤال علاجي قصير 2\"]}";
+        "{\"score\": 85, \"status\": \"مُتقنة أو بحاجة لتدريب إضافي\", \"encouragement\": \"رسالة تشجيعية دافئة ومحفّزة باسم الطالبة من جملتين إلى ثلاث جمل ترفع معنوياتها وتحثها على المواصلة\", \"detectedErrors\": \"وصف واضح ولطيف للأخطاء\", \"explanation\": \"شرح مبسط وودود لسبب الخطأ وكيفية تصويبه\", \"newGaps\": \"أي فجوات أخرى إضافية أو لا توجد فجوات إضافية\", \"extraWorksheetTitle\": \"عنوان مشجّع قصير لورقة العمل الإضافية\", \"extraTasks\": [\"سؤال تدريبي 1\", \"سؤال تدريبي 2\", \"سؤال تدريبي 3\"]}";
       analysis = callGeminiParts_([
         { text: prompt },
         { inlineData: { mimeType: payload.mimeType || "image/jpeg", data: payload.imageBase64 } }
@@ -273,6 +276,8 @@ function doPost(e) {
     const logId = String(payload.logId || ("log_" + new Date().getTime() + "_" + Math.floor(Math.random() * 1000)));
     const nowStr = Utilities.formatDate(new Date(), Session.getScriptTimeZone(), "yyyy-MM-dd HH:mm");
     const extraTasksArr = Array.isArray(analysis.extraTasks) ? analysis.extraTasks : [];
+    const encouragementText = String(analysis.encouragement || "").trim();
+    const extraWorksheetTitle = String(analysis.extraWorksheetTitle || "").trim();
 
     sheet.appendRow([
       nowStr,
@@ -297,9 +302,11 @@ function doPost(e) {
       analysis: {
         score: score,
         status: status,
+        encouragement: encouragementText,
         detectedErrors: String(analysis.detectedErrors || "—"),
         explanation: String(analysis.explanation || ""),
         newGaps: String(analysis.newGaps || "لا توجد فجوات إضافية"),
+        extraWorksheetTitle: extraWorksheetTitle,
         extraTasks: extraTasksArr
       }
     });
